@@ -309,6 +309,9 @@ function Skillet:OnInitialize()
 	if not self.db.global.MissingVendorItems then
 		self:InitializeMissingVendorItems()
 	end
+	if not self.db.global.NotVendorItems then
+		self:InitializeNotVendorItems()
+	end
 	if not self.db.global.AdjustNumMade then
 		self.db.global.AdjustNumMade = {}
 	end
@@ -490,6 +493,7 @@ function Skillet:FlushAllData()
 	Skillet:FlushInventoryData()
 	Skillet:FlushPlayerData()
 	Skillet:InitializeMissingVendorItems()
+	Skillet:InitializeNotVendorItems()
 end
 
 --
@@ -586,9 +590,10 @@ function Skillet:FlushInventoryData()
 end
 
 --
--- MissingVendorItem entries can be a string when bought with gold
--- or a table when bought with an alternate currency
--- table entries are {name, quantity, currencyName, currencyID, currencyCount}
+-- MissingVendorItem entries can be a string or a table 
+-- table entries are from C_MerchantFrame.GetItemInfo with
+-- the vendor location added.
+-- Use '/skillet' chat commands 'missAll', 'missingShow', 'missingClear'
 --
 function Skillet:InitializeMissingVendorItems()
 	self.db.global.MissingVendorItems = {
@@ -601,6 +606,24 @@ function Skillet:InitializeMissingVendorItems()
 		[52188] = "Jeweler's Setting",
 		[38682] = "Enchanting Vellum",
 	}
+end
+
+--
+-- NotVendorItem entries are a string for convenience 
+-- entries are for those items that are incorrectly reported 
+-- by PT = LibStub("LibPeriodicTable-3.1")
+-- Use '/skillet' chat commands 'notVendorAdd', 'notVendorDel',
+--   'notVendorShow', 'notVendorClear'
+--
+function Skillet:InitializeNotVendorItems()
+	if Skillet.isForever then
+		self.db.global.NotVendorItems = {
+		[8150]  = "Deeprock Salt",
+		[15409] = "Refined Deeprock Salt",
+		}
+	else
+		self.db.global.NotVendorItems = {}
+	end
 end
 
 function Skillet:InitializeDatabase(player)

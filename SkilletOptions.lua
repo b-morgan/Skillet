@@ -1927,7 +1927,7 @@ Skillet.options =
 			order = 109
 		},
 --
--- commands to manage the manual toolData list
+-- commands to manage the manual toolData table
 --
 		tooladd = {
 			type = 'input',
@@ -2003,7 +2003,7 @@ Skillet.options =
 		toolclear = {
 			type = 'execute',
 			name = "toolclear",
-			desc = "Clear the custom reagent data table",
+			desc = "Clear the toolData table",
 			func = function()
 				local player = Skillet.currentPlayer
 				Skillet.db.realm.toolData[player] = {}
@@ -2011,6 +2011,123 @@ Skillet.options =
 			order = 123
 		},
 
+--
+-- commands to manage the Skillet.db.global.NotVendorItems table 
+--
+		notvendoradd = {
+			type = 'input',
+			name = "notvendoradd",
+			desc = "Add an item (notvendoradd id|link)",
+			get = function()
+				return value
+			end,
+			set = function(self,value)
+				if not (UnitAffectingCombat("player")) then
+					if value then
+						local id, name, link
+						DA.DEBUG(0,"value= "..value)
+						if string.find(value,"|H") then
+							id = Skillet:GetItemIDFromLink(value)
+						else
+							id = tonumber(value)
+						end
+						name, link = C_Item.GetItemInfo(id)
+						data = tonumber(data)
+						DA.DEBUG(0,"id= "..tostring(id)..", name= "..tostring(name)..", link= "..DA.PLINK(link))
+						Skillet.db.global.NotVendorItems[id] = name
+						end
+				else
+					DA.DEBUG(0,"|cff8888ffSkillet|r: Combat lockdown restriction. Leave combat and try again.")
+				end
+			end,
+			order = 120
+		},
+		notvendordel = {
+			type = 'input',
+			name = "notvendordel",
+			desc = "Delete an item (notvendordel id|link)",
+			get = function()
+				return value
+			end,
+			set = function(self,value)
+				if not (UnitAffectingCombat("player")) then
+					if value then
+						local id
+						DA.DEBUG(0,"value= "..value)
+						if string.find(value,"|H") then
+							id = Skillet:GetItemIDFromLink(value)
+						else
+							id = tonumber(value)
+						end
+						Skillet.db.global.NotVendorItems[id] = nil
+						end
+				else
+					DA.DEBUG(0,"|cff8888ffSkillet|r: Combat lockdown restriction. Leave combat and try again.")
+				end
+			end,
+			order = 121
+		},
+		notvendorshow = {
+			type = 'execute',
+			name = "notvendorshow",
+			desc = "Print the NotVendorItems table",
+			func = function()
+				if next(Skillet.db.global.NotVendorItems) == nil then
+					print("NotVendorItems is empty")
+				end
+				for id,entry in pairs(Skillet.db.global.NotVendorItems) do
+					local pt
+					if PT then
+						pt = PT:ItemInSet(id,"Tradeskill.Mat.BySource.Vendor")
+					end
+					print("id= "..tostring(id)..", name= "..tostring(entry)..", PT= "..tostring(pt))
+				end
+			end,
+			order = 122
+		},
+		notvendorclear = {
+			type = 'execute',
+			name = "notvendorclear",
+			desc = "Clear the NotVendorItems table",
+			func = function()
+				Skillet.db.global.NotVendorItems = {}
+			end,
+			order = 123
+		},
+--
+-- command to check the PT = LibStub('LibPeriodicTable-3.1') library
+--
+		checkPT = {
+			type = 'input',
+			name = "checkPT",
+			desc = "Check for item in PT = LibStub('LibPeriodicTable-3.1') (checkPT id|link)",
+			get = function()
+				return value
+			end,
+			set = function(self,value)
+				if not (UnitAffectingCombat("player")) then
+					if value then
+						local id
+						DA.DEBUG(0,"value= "..value)
+						if string.find(value,"|H") then
+							id = Skillet:GetItemIDFromLink(value)
+						else
+							id = tonumber(value)
+						end
+						if PT then
+							if id and id ~= 0 then
+								local name, link = C_Item.GetItemInfo(id)
+								local result = PT:ItemInSet(id,"Tradeskill.Mat.BySource.Vendor")
+								print("id= "..tostring(id).." ("..tostring(name)..")= "..tostring(result))
+							end
+						end
+					end
+				else
+					DA.DEBUG(0,"|cff8888ffSkillet|r: Combat lockdown restriction. Leave combat and try again.")
+				end
+			end,
+			order = 124
+		},
 --
 -- If set, MissAll will add all Merchant items to the MissingVendorItems table
 -- MissAll is not stored in the saved variables file.
@@ -2031,50 +2148,6 @@ Skillet.options =
 				end
 			end,
 			order = 111
-		},
-		ignorePT = {
-			type = "toggle",
-			name = "ignorePT",
-			desc = "Ignore PT = LibStub('LibPeriodicTable-3.1')",
-			get = function()
-				return Skillet.db.profile.ignorePT
-			end,
-			set = function(self,value)
-				Skillet.db.profile.ignorePT = value
-				if Skillet.db.profile.ignorePT then
-					Skillet:Print(RED_FONT_COLOR_CODE.."ignorePT is on"..FONT_COLOR_CODE_CLOSE)
-				else
-					Skillet:Print(GREEN_FONT_COLOR_CODE.."ignorePT is off"..FONT_COLOR_CODE_CLOSE)
-				end
-			end,
-			order = 112
-		},
-		checkPT = {
-			type = 'input',
-			name = "checkPT",
-			desc = "Check for item in PT = LibStub('LibPeriodicTable-3.1') (checkPT id)",
-			get = function()
-				return value
-			end,
-			set = function(self,value)
-				if not (UnitAffectingCombat("player")) then
-					if value then
-						local id
-						DA.DEBUG(0,"value= "..value)
-						id = tonumber(value)
-						if PT then
-							if id and id ~= 0 and PT:ItemInSet(id,"Tradeskill.Mat.BySource.Vendor") then
-								print("id= "..tostring(id).." true ")
-							else
-								print("id= "..tostring(id).." false ")
-							end
-						end
-					end
-				else
-					DA.DEBUG(0,"|cff8888ffSkillet|r: Combat lockdown restriction. Leave combat and try again.")
-				end
-			end,
-			order = 113
 		},
 --
 -- commands to manage the MissingVendorItems table
@@ -2098,7 +2171,7 @@ Skillet.options =
 					DA.DEBUG(0,"|cff8888ffSkillet|r: Combat lockdown restriction." .." Leave combat and try again.")
 				end
 			end,
-			order = 114
+			order = 112
 		},
 		missingclear = {
 			type = 'execute',
@@ -2107,7 +2180,7 @@ Skillet.options =
 			func = function()
 				Skillet.db.global.MissingVendorItems = {}
 			end,
-			order = 115
+			order = 113
 		},
 --
 -- Debug options to deal with bag update events slowing bag and bank sorting
