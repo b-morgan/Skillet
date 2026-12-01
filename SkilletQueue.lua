@@ -821,7 +821,11 @@ function Skillet:QueueItems(button, count)
 						self:QueueAppendCommand(c, Skillet.db.profile.queue_craftable_reagents, first)
 					end
 				else
-					self:QueueAppendCommand(queueCommand, Skillet.db.profile.queue_craftable_reagents, first)
+					if IsShiftKeyDown() then -- IsControlKeyDown() IsAltKeyDown()
+						self:QueueAppendCommand(queueCommand, false, first)
+					else
+						self:QueueAppendCommand(queueCommand, Skillet.db.profile.queue_craftable_reagents, first)
+					end
 				end
 				self.requiredSelected = {}
 				self.optionalSelected = {}
