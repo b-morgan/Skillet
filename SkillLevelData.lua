@@ -76,6 +76,41 @@ local function getRacialBonus()
 end
 
 --
+-- Working Overtime, Legacy node 110290 (talent 1225451): the client data gives 4 per rank (curve 97508)
+--
+local WORKING_OVERTIME_NODE = 110290
+local WORKING_OVERTIME_TREE = 1187
+local WORKING_OVERTIME_MAX_RANKS = 5
+local WORKING_OVERTIME_PER_POINT = 0.04
+--
+-- The points this character has spent in Working Overtime, 0 when the client cannot read the tree. The rank
+-- lives in the Legacy talent config, which is where this client keeps it; there is no spell or aura to read.
+-- @return integer
+--
+local function WorkingOvertimePoints()
+	if type(C_Traits) ~= "table" then
+		return 0
+	end
+	local constants = rawget(_G, "Constants")
+	local legacy = type(constants) == "table" and constants.LegacyConsts
+	local tree = type(legacy) == "table" and legacy.LEGACY_TREE_PROFESSIONS_ID or WORKING_OVERTIME_TREE
+	local configID = C_Traits.GetConfigIDByTreeID(tree)
+	if not configID then
+		return 0
+	end
+	local info = C_Traits.GetNodeInfo(configID, WORKING_OVERTIME_NODE)
+	if type(info) ~= "table" then
+		return 0
+	end
+	local rank = tonumber(info.activeRank) or tonumber(info.currentRank) or 0
+	local maxRanks = tonumber(info.maxRanks) or 0
+	if maxRanks <= 0 then
+		maxRanks = WORKING_OVERTIME_MAX_RANKS
+	end
+	return math.min(math.max(rank, 0), maxRanks)
+end
+
+--
 -- Get TradeSkill Difficulty Levels
 --
 function Skillet:GetTradeSkillLevels(spellID)
@@ -93,12 +128,12 @@ function Skillet:GetTradeSkillLevels(spellID)
 	if spellID then
 		if type(spellID) == 'number' and spellID ~= 0 then
 			levelsByRecipe = SkillLineAbility[spellID]
-			DA.DEBUG(1,"GetTradeSkillLevels: spellID= "..tostring(spellID)..", levelsByRecipe= "..tostring(levelsByRecipe))
+			--DA.DEBUG(1,"GetTradeSkillLevels: spellID= "..tostring(spellID)..", levelsByRecipe= "..tostring(levelsByRecipe))
 		elseif type(spellID) == 'string' then
 			local spellName = spellID
 			spellID = Skillet.db.global.NameToSpellID[spellName] or 0
 			levelsByRecipe = SkillLineAbility[spellID]
-			DA.DEBUG(1,"GetTradeSkillLevels: spellName= "..tostring(spellName)..", spellID= "..tostring(spellID)..", levelsByRecipe= "..tostring(levelsByRecipe))
+			--DA.DEBUG(1,"GetTradeSkillLevels: spellName= "..tostring(spellName)..", spellID= "..tostring(spellID)..", levelsByRecipe= "..tostring(levelsByRecipe))
 		end
 		if levelsByRecipe and type(levelsByRecipe) == 'string' then
 			a,b,c,d = string.split("/", levelsByRecipe)
@@ -115,7 +150,7 @@ function Skillet:GetTradeSkillLevels(spellID)
 --
 		if 	SkillUpForever and SkillUpForever.API.RecipeSkill then
 			local r = SkillUpForever.API.RecipeSkill(spellID)
-			DA.DEBUG(1,"GetTradeSkillLevels: spellID= "..tostring(spellID)..", r= "..DA.DUMP(r))
+			--DA.DEBUG(1,"GetTradeSkillLevels: spellID= "..tostring(spellID)..", r= "..DA.DUMP(r))
 			a1 = r.orange
 --			b1 = r.yellow
 --			c1 = r.green
@@ -124,6 +159,9 @@ function Skillet:GetTradeSkillLevels(spellID)
 			if a1 ~= 1 then
 				a = a1
 			end
+		else
+			local points = WorkingOvertimePoints()
+			--DA.DEBUG(1,"GetTradeSkillLevels: WorkingOvertimePoints= "..tostring(points))
 		end
 --
 -- 
@@ -159,7 +197,7 @@ function Skillet:GetTradeSkillLevels(spellID)
 end -- Skillet:GetTradeSkillLevels
 
 function Skillet:GetTradeSkillLevelColor(itemID, rank)
-	--DA.DEBUG(0,"GetTradeSkillLevelColor("..tostring(itemID)..", "..tostring(rank)")")
+	DA.DEBUG(0,"GetTradeSkillLevelColor("..tostring(itemID)..", "..tostring(rank)")")
 	if itemID then
 		local a, b, c, d = self:GetTradeSkillLevels(itemID)
 		if rank >= d then return skillColors["trivial"] end
