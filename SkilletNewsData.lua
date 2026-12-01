@@ -42,6 +42,11 @@ Skillet.NewsData = {
 					{ header = "Legacy", body = "Add 'Working Overtime' support via SkillUpForever addon" },
 				},
 			},
+			{	name = "New Features",
+				data = {
+					{ header = "Merchants", body = "Add NotVendorItems table and code (to fix LibPeriodicTable errors" },
+				},
+			},
 		},
 	},
 	{	version = "5.68",
