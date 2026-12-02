@@ -594,8 +594,7 @@ function Skillet:ScanPlayerTradeSkills(player)
 		-- what adds them, so this can never invent a profession the character
 		-- doesn't have.
 		--
-		if self.tradeSkillIDsByName and type(GetProfessions) == "function"
-				and type(GetProfessionInfo) == "function" then
+		if self.tradeSkillIDsByName and type(GetProfessions) == "function" and type(GetProfessionInfo) == "function" then
 			local professions = {GetProfessions()}
 			local count = select("#", GetProfessions())
 			for slot = 1, count do
@@ -605,7 +604,7 @@ function Skillet:ScanPlayerTradeSkills(player)
 					local pid = pname and self.tradeSkillIDsByName[pname]
 					if pid == 2656 then pid = 2575 end -- Ye old Smelting vs. Mining issue
 					if pid and skillRanksData[pid] and prank and prank > 0 then
-						DA.DEBUG(1,"ScanPlayerTradeSkills: live rank for "..tostring(pname).." ("..tostring(pid)..") = "..tostring(prank).."/"..tostring(pmax))
+						--DA.DEBUG(1,"ScanPlayerTradeSkills: live rank for "..tostring(pname).." ("..tostring(pid)..") = "..tostring(prank).."/"..tostring(pmax))
 						skillRanksData[pid].rank = prank
 						skillRanksData[pid].maxRank = pmax or skillRanksData[pid].maxRank
 					end

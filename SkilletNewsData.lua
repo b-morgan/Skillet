@@ -26,6 +26,21 @@ local isCata = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
 
 Skillet.NewsName = "Skillet News"
 Skillet.NewsData = {
+	{	version = "5.70",
+		data = {
+			{	name = "Changes",
+				data = {
+					{ header = "Plugins", body = "Adjust debugs" },
+					{ header = "Professions", body = "Fill profession ranks in ScanPlayerTradeSkills" },
+				},
+			},
+			{	name = "Forever",
+				data = {
+					{ header = "Queuing", body = "Fix for issue #149 and #150" },
+				},
+			},
+		},
+	},
 	{	version = "5.69",
 		data = {
 			{	name = "Changes",
