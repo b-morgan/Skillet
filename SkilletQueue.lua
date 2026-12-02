@@ -925,7 +925,11 @@ function Skillet:UNIT_SPELLCAST_FAILED_QUIET(event, unitTarget, castGUID, spellI
 			self:StopCast(self.processingSpellID)
 		elseif spellID and spellID == self.processingSpellID then
 			DA.DEBUG(0,"UNIT_SPELLCAST_FAILED_QUIET: "..tostring(unitTarget)..", "..tostring(spellID))
-			self:StopCast(spellID)
+			if Skillet.isForever and self.processingCommand.recipeType == Enum.TradeskillRecipeType.Enchant then
+				self:ContinueCast(spellID)
+			else
+				self:StopCast(spellID)
+			end
 		else
 			self:IgnoreCast(spellID)
 		end
