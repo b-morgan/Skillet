@@ -1426,6 +1426,8 @@ function Skillet:SkilletShow()
 	--DA.DEBUG(3,"SkilletShow: GetBaseProfessionInfo info= "..DA.DUMP1(baseinfo))
 	local childinfo = C_TradeSkillUI.GetChildProfessionInfos()
 	--DA.DEBUG(3,"SkilletShow: GetChildProfessionInfos info= "..DA.DUMP(childinfo))
+	self.currentPlayer = Skillet:unitName("player")
+	self:ScanPlayerTradeSkills(self.currentPlayer)
 	self.currentTrade = self.tradeSkillIDsByName[baseinfo.professionName]	-- names are localized so use a table to translate
 	DA.DEBUG(0,"SkilletShow: trade= "..tostring(self.currentTrade))
 	local frame = self.tradeSkillFrame
@@ -1461,8 +1463,6 @@ function Skillet:SkilletShow()
 		self:EnableBlizzardFrame()
 	elseif self:IsSupportedTradeskill(self.currentTrade) then
 		DA.DEBUG(3,"SkilletShow: "..tostring(self.currentTrade).." IsSupportedTradeskill")
-		self.currentPlayer = Skillet:unitName("player")
-		self:ScanPlayerTradeSkills(self.currentPlayer)
 		self:DisableBlizzardFrame()
 		self.tradeSkillOpen = true
 		self.selectedSkill = nil
