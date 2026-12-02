@@ -143,7 +143,7 @@ end
 local function OEMarketValue(itemID)
 	local o = {}
 	OEMarketInfo(itemID,o)
-	DA.DEBUG(0,"OEMarketValue: itemID= "..tostring(itemID)..", o= "..DA.DUMP(o))
+	--DA.DEBUG(0,"OEMarketValue: itemID= "..tostring(itemID)..", o= "..DA.DUMP(o))
 	local best = o['market']
 	if best == 0 then
 		best = o['region']

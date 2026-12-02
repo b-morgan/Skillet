@@ -219,9 +219,9 @@ function Skillet:UpdateDetailWindow(skillIndex)
 		SkilletRecipeNotesButton:Show()
 		if recipe.spellID then
 			local orange,yellow,green,gray,bonus = self:GetTradeSkillLevels(recipe.spellID)
-			DA.DEBUG(1,"UpdateDetailsWindow: orange= "..tostring(orange)..", yellow= "..tostring(yellow)..", green= "..tostring(green)..", gray= "..tostring(gray)..", bonus= "..tostring(bonus))
+			--DA.DEBUG(1,"UpdateDetailsWindow: orange= "..tostring(orange)..", yellow= "..tostring(yellow)..", green= "..tostring(green)..", gray= "..tostring(gray)..", bonus= "..tostring(bonus))
 			if not gray or not green or not yellow or not orange or not bonus then
-				DA.DEBUG(1,"UpdateDetailsWindow: orange= "..tostring(orange)..", yellow= "..tostring(yellow)..", green= "..tostring(green)..", gray= "..tostring(gray)..", bonus= "..tostring(bonus))
+				--DA.DEBUG(1,"UpdateDetailsWindow: orange= "..tostring(orange)..", yellow= "..tostring(yellow)..", green= "..tostring(green)..", gray= "..tostring(gray)..", bonus= "..tostring(bonus))
 			else
 --
 -- Save the actual values

@@ -83,7 +83,7 @@ plugin.options =
 -- Only do something if the MTSLUI_ToggleButton button exists (i.e. the addon MissingTradeSkillsList exists)
 --
 function plugin.setupButton()
-	DA.DEBUG(0,"MTSL Plugin setupButton")
+	--DA.DEBUG(0,"MTSL Plugin setupButton")
 	local button = MTSLUI_ToggleButton
 --	local button = plugin.testButton
 	if button and Skillet.tradeSkillFrame then
@@ -98,7 +98,7 @@ function plugin.setupButton()
 end
 
 function plugin.resetButton()
-	DA.DEBUG(0,"MTSL Plugin resetButton")
+	--DA.DEBUG(0,"MTSL Plugin resetButton")
 	local button = MTSLUI_ToggleButton
 --	local button = plugin.testButton
 	if button and Skillet.tradeSkillFrame then
@@ -111,7 +111,7 @@ function plugin.resetButton()
 end
 
 function plugin.moveButton()
-	DA.DEBUG(0,"MTSL Plugin moveButton")
+	--DA.DEBUG(0,"MTSL Plugin moveButton")
 	local button = MTSLUI_ToggleButton
 --	local button = plugin.testButton
 	if button and Skillet.tradeSkillFrame then
@@ -133,7 +133,7 @@ function plugin.moveButton()
 end
 
 function plugin.showButton()
-	DA.DEBUG(0,"MTSL Plugin showButton")
+	--DA.DEBUG(0,"MTSL Plugin showButton")
 	local button = MTSLUI_ToggleButton
 --	local button = plugin.testButton
 	if button and Skillet.tradeSkillFrame then
@@ -174,7 +174,7 @@ function plugin.showButton()
 end
 
 function plugin.OnInitialize()
-	DA.DEBUG(0,"MTSL Plugin OnInitialize")
+	--DA.DEBUG(0,"MTSL Plugin OnInitialize")
 	if not Skillet.db.profile.plugins.MTSL then
 		Skillet.db.profile.plugins.MTSL = {}
 		Skillet.db.profile.plugins.MTSL.enabled = true

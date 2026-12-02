@@ -580,6 +580,38 @@ function Skillet:ScanPlayerTradeSkills(player)
 				end
 			end
 		end
+		--
+		-- Fill in rank and maxRank from the live API. ScanTrade() is the only
+		-- other writer of a real rank and it only runs for the profession whose
+		-- window is open, so otherwise a profession reads 0/0 until its tab has
+		-- been clicked once on that character, and gathering professions usually
+		-- never are.
+		--
+		-- GetProfessions() is not reliably positional (see the note above
+		-- Skillet:ShowProfession), so walk every returned slot and translate the
+		-- localized profession name through tradeSkillIDsByName instead of
+		-- assuming an order. Only existing entries are updated; the loop above is
+		-- what adds them, so this can never invent a profession the character
+		-- doesn't have.
+		--
+		if self.tradeSkillIDsByName and type(GetProfessions) == "function"
+				and type(GetProfessionInfo) == "function" then
+			local professions = {GetProfessions()}
+			local count = select("#", GetProfessions())
+			for slot = 1, count do
+				local profIndex = professions[slot]
+				if profIndex then
+					local pname, _, prank, pmax = GetProfessionInfo(profIndex)
+					local pid = pname and self.tradeSkillIDsByName[pname]
+					if pid == 2656 then pid = 2575 end -- Ye old Smelting vs. Mining issue
+					if pid and skillRanksData[pid] and prank and prank > 0 then
+						DA.DEBUG(1,"ScanPlayerTradeSkills: live rank for "..tostring(pname).." ("..tostring(pid)..") = "..tostring(prank).."/"..tostring(pmax))
+						skillRanksData[pid].rank = prank
+						skillRanksData[pid].maxRank = pmax or skillRanksData[pid].maxRank
+					end
+				end
+			end
+		end
 	end
 end
 
