@@ -32,6 +32,7 @@ Skillet.NewsData = {
 				data = {
 					{ header = "Plugins", body = "Adjust debugs" },
 					{ header = "Professions", body = "Fill profession ranks in ScanPlayerTradeSkills" },
+					{ header = "UI", body = "Fix issue #157, UI not showing" },
 				},
 			},
 			{	name = "Forever",
