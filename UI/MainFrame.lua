@@ -38,8 +38,6 @@ local CCRAFT =  "|cffffff80"	-- Yellow = How many you can make by crafting the r
 local CVENDOR = "|cffffa050"	-- Orange = How many you can make if you purchase materials from a vendor
 local CALTS = "|cffff80ff"		-- Purple = How many you can make using materials on your alts
 
--- min height for Skillet window
-local SKILLET_MIN_HEIGHT = 580
 --
 -- height of the header portion
 --
@@ -65,6 +63,14 @@ if Skillet.isForever then
 	SKILLET_COUNT_MIN_WIDTH = 120 -- Added the bank option
 end
 
+local function tcopy(t)
+	local u = {}
+	if t then
+		for k, v in pairs(t) do u[k] = v end
+		return setmetatable(u, getmetatable(t))
+	end
+	return {}
+end
 
 --
 -- Stack of previsouly selected skills for use by the
@@ -143,13 +149,6 @@ function Skillet:CreateTradeSkillWindow()
 	local frame = SkilletFrame
 	if not frame then
 		return frame
-	end
-	--DA.DEBUG(0,"CreateTradeSkillWindow: oldWidth= "..tostring(frame:GetWidth())..", oldHeight= "..tostring(frame:GetHeight()))
-	if frame:GetWidth() < 710 then
-		frame:SetWidth(710)		-- Reset the window size to the new minimum
-	end
-	if frame:GetHeight() < 545 then
-		frame:SetHeight(545)
 	end
 	if not frame.SetBackdrop then
 		Mixin(frame, BackdropTemplateMixin)
@@ -320,12 +319,15 @@ function Skillet:CreateTradeSkillWindow()
 --
 -- Lets play the resize me game!
 --
-	local minwidth = SKILLET_SKILLLIST_MIN_WIDTH
-	minwidth = minwidth +                  -- minwidth of scroll button
-			   20 +                        -- padding between sroll and detail
-			   SKILLET_REAGENT_MIN_WIDTH + -- reagent window (fixed width)
-			   10                          -- padding about window borders
-	self:EnableResize(frame, minwidth, SKILLET_MIN_HEIGHT, Skillet.UpdateTradeSkillWindow)
+	local framesize = tcopy(Skillet.FrameSize.SkilletFrame)
+	DA.MARK3("framesize= "..DA.DUMP1(framesize))
+	framesize[1] = SKILLET_SKILLLIST_MIN_WIDTH -- minwidth of the recipe list
+	framesize[1] = framesize[1] +
+			   20 +                            -- padding between scroll and detail
+			   SKILLET_REAGENT_MIN_WIDTH +     -- reagent window (fixed width)
+			   10                              -- padding about window borders
+	DA.MARK3("framesize= "..DA.DUMP1(framesize))
+	self:EnableResize(frame, framesize, Skillet.UpdateTradeSkillWindow)
 --
 -- Set up the sorting methods here
 --
@@ -622,10 +624,10 @@ function Skillet:UpdateTradeSkillWindow()
 	local width = SkilletFrame:GetWidth() - 20 -- for padding.
 	local height = SkilletFrame:GetHeight()
 	local reagent_width = width / 2
-	reagent_height = SKILLET_REAGENT_MIN_HEIGHT + ((height - SKILLET_MIN_HEIGHT) * 2) / 3
+	reagent_height = SKILLET_REAGENT_MIN_HEIGHT + ((height - Skillet.FrameSize.SkilletFrame[2]) * 2) / 3
 	--DA.DEBUG(0,"UpdateTradeSkillWindow: fullView="..tostring(self.fullView)..", reagent_height="..string.format("%.0d", reagent_height))
 	if not self.fullView then
-		reagent_height = SKILLET_REAGENT_MIN_HEIGHT + height - SKILLET_MIN_HEIGHT + 85
+		reagent_height = SKILLET_REAGENT_MIN_HEIGHT + height - Skillet.FrameSize.SkilletFrame[2] + 85
 		--DA.DEBUG(0,"UpdateTradeSkillWindow: new_reagent_height="..string.format("%.0d", reagent_height))
 	end
 	if reagent_width < SKILLET_REAGENT_MIN_WIDTH then
@@ -2555,7 +2557,7 @@ function Skillet:CreateStandaloneQueueFrame()
 --
 -- lets play the resize me game!
 --
-	Skillet:EnableResize(frame, 385, 170, Skillet.UpdateStandaloneQueueWindow)
+	Skillet:EnableResize(frame, Skillet.FrameSize.SkilletStandaloneQueue, Skillet.UpdateStandaloneQueueWindow)
 --
 -- so hitting [ESC] will close the window
 --

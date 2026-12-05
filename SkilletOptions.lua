@@ -389,6 +389,20 @@ Skillet.options =
 							width = 0.75,
 						order = 29
 					},
+				shopping_list_prices = {
+					type = "toggle",
+					name = L["SHOPPINGLISTPRICESNAME"],
+					desc = L["SHOPPINGLISTPRICESDESC"],
+					get = function()
+						return Skillet.db.profile.shopping_list_prices
+					end,
+					set = function(self,value)
+						Skillet.db.profile.shopping_list_prices = value
+						Skillet:UpdateTradeSkillWindow()
+					end,
+					width = "full",
+					order = 30
+				},
 				use_guildbank_as_alt = {
 					type = "toggle",
 					name = L["USEGUILDBANKASALTNAME"],
@@ -1746,50 +1760,50 @@ Skillet.options =
 				if not (UnitAffectingCombat("player")) then
 					local windowManager = LibStub("LibWindow-1.1")
 					if SkilletFrame and SkilletFrame:IsVisible() then
-						SkilletFrame:SetWidth(750);
-						SkilletFrame:SetHeight(580);
+						SkilletFrame:SetWidth(Skillet.FrameSize.SkilletFrame[1]);
+						SkilletFrame:SetHeight(Skillet.FrameSize.SkilletFrame[2]);
 						SkilletFrame:SetPoint("TOPLEFT",200,-100);
 						windowManager.SavePosition(SkilletFrame)
 					end
 					if SkilletStandaloneQueue and SkilletStandaloneQueue:IsVisible() then
-						SkilletStandaloneQueue:SetWidth(385);
-						SkilletStandaloneQueue:SetHeight(170);
+						SkilletStandaloneQueue:SetWidth(Skillet.FrameSize.SkilletStandaloneQueue[1]);
+						SkilletStandaloneQueue:SetHeight(Skillet.FrameSize.SkilletStandaloneQueue[2]);
 						SkilletStandaloneQueue:SetPoint("TOPLEFT",950,-100);
 						windowManager.SavePosition(SkilletStandaloneQueue)
 					end
 					if SkilletShoppingList and SkilletShoppingList:IsVisible() then
-						SkilletShoppingList:SetWidth(385);
-						SkilletShoppingList:SetHeight(240);
-						SkilletShoppingList:SetPoint("TOPLEFT",950,-400);
+						SkilletShoppingList:SetWidth(Skillet.FrameSize.SkilletShoppingList[1]);
+						SkilletShoppingList:SetHeight(Skillet.FrameSize.SkilletShoppingList[2]);
+						SkilletShoppingList:SetPoint("TOPLEFT",850,-400);
 						windowManager.SavePosition(SkilletShoppingList)
 					end
 					if SkilletIgnoreList and SkilletIgnoreList:IsVisible() then
-						SkilletIgnoreList:SetWidth(320);
-						SkilletIgnoreList:SetHeight(150);
+						SkilletIgnoreList:SetWidth(Skillet.FrameSize.SkilletIgnoreList[1]);
+						SkilletIgnoreList:SetHeight(Skillet.FrameSize.SkilletIgnoreList[2]);
 						SkilletIgnoreList:SetPoint("TOPLEFT",950,-400);
 						windowManager.SavePosition(SkilletIgnoreList)
 					end
 					if SkilletOptionalList and SkilletOptionalList:IsVisible() then
-						SkilletOptionalList:SetWidth(420);
-						SkilletOptionalList:SetHeight(230);
+						SkilletOptionalList:SetWidth(Skillet.FrameSize.SkilletOptionalList[1]);
+						SkilletOptionalList:SetHeight(Skillet.FrameSize.SkilletOptionalList[2]);
 						SkilletOptionalList:SetPoint("TOPLEFT",950,-400);
 						windowManager.SavePosition(SkilletOptionalList)
 					end
 					if SkilletModifiedList and SkilletModifiedList:IsVisible() then
-						SkilletModifiedList:SetWidth(420);
-						SkilletModifiedList:SetHeight(230);
+						SkilletModifiedList:SetWidth(Skillet.FrameSize.SkilletModifiedList[1]);
+						SkilletModifiedList:SetHeight(Skillet.FrameSize.SkilletModifiedList[2]);
 						SkilletModifiedList:SetPoint("TOPLEFT",950,-400);
 						windowManager.SavePosition(SkilletModifiedList)
 					end
 					if SkilletSalvageList and SkilletSalvageList:IsVisible() then
-						SkilletSalvageList:SetWidth(420);
-						SkilletSalvageList:SetHeight(230);
+						SkilletSalvageList:SetWidth(Skillet.FrameSize.SkilletSalvageList[1]);
+						SkilletSalvageList:SetHeight(Skillet.FrameSize.SkilletSalvageList[2]);
 						SkilletSalvageList:SetPoint("TOPLEFT",950,-400);
 						windowManager.SavePosition(SkilletSalvageList)
 					end
 					if SkilletFinishingList and SkilletFinishingList:IsVisible() then
-						SkilletFinishingList:SetWidth(420);
-						SkilletFinishingList:SetHeight(230);
+						SkilletFinishingList:SetWidth(Skillet.FrameSize.SkilletFinishingList[1]);
+						SkilletFinishingList:SetHeight(Skillet.FrameSize.SkilletFinishingList[2]);
 						SkilletFinishingList:SetPoint("TOPLEFT",950,-400);
 						windowManager.SavePosition(SkilletFinishingList)
 					end

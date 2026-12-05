@@ -26,6 +26,16 @@ local isCata = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
 
 Skillet.NewsName = "Skillet News"
 Skillet.NewsData = {
+	{	version = "5.71",
+		data = {
+			{	name = "Changes",
+				data = {
+					{ header = "UI", body = "Change frame resize code" },
+					{ header = "ShoppingList", body = "Add optional AH costs" },
+				},
+			},
+		},
+	},
 	{	version = "5.70",
 		data = {
 			{	name = "Changes",

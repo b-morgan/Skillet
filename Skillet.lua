@@ -88,6 +88,7 @@ local defaults = {
 		display_shopping_list_at_guildbank = true,
 		display_shopping_list_at_auction = true,
 		display_shopping_list_at_merchant = false,
+		shopping_list_prices = false,
 		use_blizzard_for_followers = false,
 		show_recipe_source_for_learned = false,
 		recipe_source_first = false,
@@ -438,6 +439,19 @@ StaticPopupDialogs["SKILLET_MANUAL_CHANGE"] = {
 	whileDead = 1,
 	hideOnEscape = 1
 };
+
+local screen_width = GetScreenWidth()
+local screen_height = GetScreenHeight()
+Skillet.FrameSize = {
+["SkilletFrame"] = {750, 580, screen_width-100, screen_height-100},
+["SkilletStandaloneQueue"] = {385, 170, screen_width-100, screen_height-100},
+["SkilletShoppingList"] = {450, 240, screen_width-100, screen_height-100},
+["SkilletIgnoreList"] = {320, 150, screen_width-100, screen_height-100},
+["SkilletOptionalList"] = {420, 230, screen_width-100, screen_height-100},
+["SkilletModifiedList"] = {420, 230, screen_width-100, screen_height-100},
+["SkilletSalvageList"] = {420, 230, screen_width-100, screen_height-100},
+["SkilletFinishingList"] = {420, 230, screen_width-100, screen_height-100},
+}
 
 --
 -- Create our frame

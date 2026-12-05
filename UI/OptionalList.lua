@@ -128,7 +128,7 @@ local function createOptionalListFrame(self)
 --
 -- lets play the resize me game!
 --
-	Skillet:EnableResize(frame, 420, 240, Skillet.UpdateOptionalListWindow)
+	Skillet:EnableResize(frame, Skillet.FrameSize.SkilletOptionalList, Skillet.UpdateOptionalListWindow)
 --
 -- so hitting [ESC] will close the window
 --

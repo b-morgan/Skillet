@@ -167,7 +167,7 @@ local function createShoppingListFrame(self)
 --
 -- lets play the resize me game!
 --
-	Skillet:EnableResize(frame, 385, 170, Skillet.UpdateShoppingListWindow)
+	Skillet:EnableResize(frame, Skillet.FrameSize.SkilletShoppingList, Skillet.UpdateShoppingListWindow)
 --
 -- so hitting [ESC] will close the window
 --
@@ -180,11 +180,13 @@ local function createShoppingListFrame(self)
 end
 
 function Skillet:ShoppingListButton_OnEnter(button)
-	local name, link, quality = C_Item.GetItemInfo(button.id)
-	if link then
-		GameTooltip:SetOwner(button, "ANCHOR_TOPLEFT")
-		GameTooltip:SetHyperlink(link)
-		GameTooltip:Show()
+	if button.id then
+		local name, link, quality = C_Item.GetItemInfo(button.id)
+		if link then
+			GameTooltip:SetOwner(button, "ANCHOR_TOPLEFT")
+			GameTooltip:SetHyperlink(link)
+			GameTooltip:Show()
+		end
 	end
 	CursorUpdate(button)
 end
@@ -1430,6 +1432,7 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 		local button = get_button(i)
 		local count  = _G[button:GetName() .. "CountText"]
 		local name   = _G[button:GetName() .. "NameText"]
+		local suffix = _G[button:GetName() .. "SuffixText"]
 		local player = _G[button:GetName() .. "PlayerText"]
 		button:SetWidth(width)
 		local button_width = width - 5
@@ -1445,6 +1448,21 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 		if itemIndex <= numItems then
 			count:SetText(self.cachedShoppingList[itemIndex].count)
 			name:SetText(C_Item.GetItemInfo(self.cachedShoppingList[itemIndex].id))
+			if Skillet.db.profile.shopping_list_prices then
+				local id = self.cachedShoppingList[itemIndex].id
+				local count = self.cachedShoppingList[itemIndex].count
+				local value = 0
+				if Atr_GetAuctionBuyout then
+					value = (Atr_GetAuctionBuyout(id) or 0)
+				elseif Auctionator and Auctionator.API.v1.GetAuctionPriceByItemID then
+					value = (Auctionator.API.v1.GetAuctionPriceByItemID(addonName, id) or 0)
+				end
+				value = value * count
+				totalPrice = totalPrice + value
+				suffix:SetText(Skillet:FormatMoneyFull(value, true))
+			else
+				suffix:SetText("")
+			end
 			player:SetText(self.cachedShoppingList[itemIndex].player)
 			button.valueText:Hide()
 			button.id  = self.cachedShoppingList[itemIndex].id
@@ -1452,13 +1470,27 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 			button.player = self.cachedShoppingList[itemIndex].player
 			button:Show()
 			name:Show()
+			suffix:Show()
 			count:Show()
+			player:Show()
+		elseif Skillet.db.profile.shopping_list_prices and itemIndex == (numItems + 1) then
+			button.id = nil
+			button:Show()
+			name:SetText("")
+			name:Show()
+			suffix:SetText(Skillet:FormatMoneyFull(totalPrice, true))
+			suffix:Show()
+			count:SetText("")
+			count:Show()
+			player:SetText("")
 			player:Show()
 		else
 			button.id = nil
 			button:Hide()
 			name:SetText("")
 			name:Hide()
+			suffix:SetText("")
+			suffix:Hide()
 			count:SetText("")
 			count:Hide()
 			player:SetText("")

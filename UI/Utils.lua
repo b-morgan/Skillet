@@ -60,8 +60,8 @@ end
 -- Adds resizing to a window. Resizing is both width and height from the
 -- lower right corner only
 --
-function Skillet:EnableResize(frame, min_width, min_height, refresh_method)
-	frame:SetResizeBounds(min_width, min_height) -- magic numbers
+function Skillet:EnableResize(frame, size, refresh_method)
+	frame:SetResizeBounds(size[1], size[2], size[3], size[4])
 	local sizer_se = CreateFrame("Frame", frame:GetName() .. "_SizerSoutheast", frame)
 	sizer_se:SetPoint("BOTTOMRIGHT",frame,"BOTTOMRIGHT",0,0)
 	sizer_se:SetWidth(25)

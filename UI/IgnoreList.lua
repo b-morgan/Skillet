@@ -127,7 +127,7 @@ local function createIgnoreListFrame(self)
 --
 -- lets play the resize me game!
 --
-	Skillet:EnableResize(frame, 320,150, Skillet.UpdateIgnoreListWindow)
+	Skillet:EnableResize(frame, Skillet.FrameSize.SkilletIgnoreList, Skillet.UpdateIgnoreListWindow)
 --
 -- so hitting [ESC] will close the window
 --
