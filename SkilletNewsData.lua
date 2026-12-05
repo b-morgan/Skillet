@@ -34,6 +34,11 @@ Skillet.NewsData = {
 					{ header = "ShoppingList", body = "Add optional AH costs" },
 				},
 			},
+			{	name = "Forever",
+				data = {
+					{ header = "Plugins", body = "Add TrainerSpells plugin\nAdd SkillUpForever plugin" },
+				},
+			},
 		},
 	},
 	{	version = "5.70",

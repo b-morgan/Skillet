@@ -1333,13 +1333,6 @@ local function get_button(i)
 		button:SetParent(SkilletShoppingList)
 		button:SetPoint("TOPLEFT", "SkilletShoppingListButton"..(i-1), "BOTTOMLEFT")
 	end
-	if not button.valueText then
-		button.valueText = button:CreateFontString(nil, nil, "GameFontNormal")
-		button.valueText:SetPoint("LEFT",button,"RIGHT",0,0)
-		button.valueText:SetText("00 00")
-		button.valueText:SetWidth(60)
-		button.valueText:SetHeight(button:GetHeight())
-	end
 	return button
 end
 
@@ -1464,7 +1457,6 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 				suffix:SetText("")
 			end
 			player:SetText(self.cachedShoppingList[itemIndex].player)
-			button.valueText:Hide()
 			button.id  = self.cachedShoppingList[itemIndex].id
 			button.count = self.cachedShoppingList[itemIndex].count
 			button.player = self.cachedShoppingList[itemIndex].player
@@ -1473,17 +1465,18 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 			suffix:Show()
 			count:Show()
 			player:Show()
-		elseif Skillet.db.profile.shopping_list_prices and itemIndex == (numItems + 1) then
+		elseif Skillet.db.profile.shopping_list_prices and totalPrice ~= 0 then
 			button.id = nil
 			button:Show()
 			name:SetText("")
-			name:Show()
+			name:Hide()
 			suffix:SetText(Skillet:FormatMoneyFull(totalPrice, true))
 			suffix:Show()
 			count:SetText("")
-			count:Show()
+			count:Hide()
 			player:SetText("")
-			player:Show()
+			player:Hide()
+			totalPrice = 0
 		else
 			button.id = nil
 			button:Hide()

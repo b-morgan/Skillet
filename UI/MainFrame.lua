@@ -2593,10 +2593,30 @@ function Skillet:AddButtonToTradeskillWindow(button)
 --
 	for i=1, #SkilletFrame.added_buttons, 1 do
 		if SkilletFrame.added_buttons[i] == button then
-			return	-- ... yup
+			return
 		end
 	end
-	table.insert(SkilletFrame.added_buttons, button)	-- ... nope
+	table.insert(SkilletFrame.added_buttons, button)
+	if SkilletPluginButton then
+		SkilletPluginButton:Show()
+	end
+	return SkilletFrame
+end
+
+function Skillet:RemoveButtonFromTradeskillWindow(button)
+	--DA.DEBUG(0,"RemoveButtonFromTradeskillWindow("..tostring(button)..")")
+	if not SkilletFrame.added_buttons then
+		return
+	end
+	button:Hide()
+--
+-- See if this button has already been added ...
+--
+	for i=1, #SkilletFrame.added_buttons, 1 do
+		if SkilletFrame.added_buttons[i] == button then
+			table.remove(SkilletFrame.added_buttons, i)
+		end
+	end
 	if SkilletPluginButton then
 		SkilletPluginButton:Show()
 	end

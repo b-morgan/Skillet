@@ -25,7 +25,7 @@
 ## X-Website: https://www.curseforge.com/wow/addons/skillet
 ## SavedVariables: SkilletDB
 ## SavedVariablesPerCharacter: SkilletWho, SkilletDBPC, SkilletMemory, SkilletProfile
-## OptionalDeps: TradeSkillMaster, OribosExchange, BeanCounter, Auctionator, Journalator, DataStore, tekDebug, MissingTradeSkillsList, SkillUpForever
+## OptionalDeps: TradeSkillMaster, OribosExchange, BeanCounter, Auctionator, Journalator, DataStore, tekDebug, MissingTradeSkillsList, TrainerSpells, SkillUpForever
 ## X-Embeds: Ace3, LibStub, CallbackHandler-1.0, LibWindow-1.1, LibPeriodicTable-3.1
 
 ## LoadManagers: AddonLoader
@@ -96,6 +96,8 @@ Plugins\DataStoreAuctions.lua
 Plugins\OribosExchange.lua
 Plugins\AuctionDB.lua
 Plugins\MissingTradeSkillsList.lua [AllowLoadGameType forever]
+Plugins\TrainerSpells.lua [AllowLoadGameType forever]
+Plugins\SkillUp.lua [AllowLoadGameType forever]
 #### Obsolete or Unused Addons
 ## Plugins\TheUndermineJournal.lua
 
