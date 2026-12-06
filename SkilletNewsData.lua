@@ -32,11 +32,12 @@ Skillet.NewsData = {
 				data = {
 					{ header = "UI", body = "Change frame resize code" },
 					{ header = "ShoppingList", body = "Add optional AH costs" },
+					{ header = "Plugins", body = "Update Auctionator" },
 				},
 			},
 			{	name = "Forever",
 				data = {
-					{ header = "Plugins", body = "Add TrainerSpells plugin\nAdd SkillUpForever plugin" },
+					{ header = "Plugins", body = "Add TrainerSpells\nAdd SkillUpForever" },
 				},
 			},
 		},
