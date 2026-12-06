@@ -25,7 +25,7 @@ local L = Skillet.L
 plugin.options =
 {
 	type = 'group',
-	name = "SkillUp",
+	name = "SkillUpForever",
 	order = 1,
 	args = {
 		enabled = {
@@ -46,6 +46,27 @@ plugin.options =
 			width = "double",
 			order = 1
 		},
+		page = {
+			type = "select",
+			name = "Page",
+			desc = "SkillUp Page to open",
+			order = 1,
+			get = function() 
+				return Skillet.db.profile.plugins.SUF.page
+			end,
+			set = function(_, value)
+				Skillet.db.profile.plugins.SUF.page = value
+			end,
+			values = {
+			[1] = L["Last"], 
+			[2] = L["Route"],
+			[3] = L["Buffs"],
+			[4] = L["Gear"],
+			},
+			width = 0.5,
+			style = "radio", -- "dropdown"
+			order = 2
+		},
 	},
 }
 
@@ -60,11 +81,18 @@ function plugin.OnInitialize()
 		plugin.SUFButton:RegisterForClicks("LeftButtonUp")
 		plugin.SUFButton:SetText(L["Skill Up"])
 		plugin.SUFButton:SetScript("OnClick", function(self, mouseButton, isDown)
---[[
-			if TrainerSpells_OpenProfessions and Skillet.db.profile.plugins.SUF.enabled then
-				TrainerSpells_OpenProfessions()
+			local page = Skillet.db.profile.plugins.SUF.page
+			Skillet:EnableBlizzardFrame()
+			print("page = "..tostring(page))
+			if not page or page == 1 then
+				SkillUpForever.API.Open()
+			elseif page == 2 then
+				SkillUpForever.API.Open("route")
+			elseif page == 3 then
+				SkillUpForever.API.Open("buffs")
+			elseif page == 4 then
+				SkillUpForever.API.Open("gear")
 			end
---]]
 		end)
 	end
 	if Skillet.db.profile.plugins.SUF.enabled and C_AddOns.IsAddOnLoaded("SkillUpForever") then
