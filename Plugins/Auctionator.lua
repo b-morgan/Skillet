@@ -106,6 +106,18 @@ plugin.options =
 			end,
 			order = 6
 		},
+		useSearchAdvanced = {
+			type = "toggle",
+			name = "useSearchAdvanced",
+			desc = "Use MultiSearchAdvanced in Auction House shopping list",
+			get = function()
+				return Skillet.db.profile.plugins.ATR.useSearchAdvanced
+			end,
+			set = function(self,value)
+				Skillet.db.profile.plugins.ATR.useSearchAdvanced = value
+			end,
+			order = 7
+		},
 		useSearchExact = {
 			type = "toggle",
 			name = "useSearchExact",
@@ -1238,15 +1250,63 @@ Skillet:RegisterDisplayDetailPlugin("ATRPlugin")	-- we have a GetExtraText funct
 -- Auctionator button support
 --  whichOne:
 --    true will search for the items in the ShoppingList
---    false (or nil) will search for the item and reagents in the MainFrame
+--      entry = { ["id"] = id, ["count"] = 1, ["player"] = curPlayer, ["value"] = 0, ["source"] = "bank" }
+--    false (or nil) will search for the item and reagents in currently selected recipe
 --
+-- list of itemNames for MultiSearch, MultiSearchExact
+--
+local items
+--
+-- list of tables for MultiSearchAdvanced
+--   { ["searchString"] = name, ["quantity"] = quantity, ["isExact"] = useSearchExact }
+--
+local advanced
+
+local function clearItems()
+	items = {}
+	advanced = {}
+end
+
+local function addItem(item, count)
+	--DA.DEBUG(0,"addItem("..DA.DUMP(item)..", "..tostring(count)..") type= "..type(item))
+	local id, quantity, name, vendor
+	local useSearchExact = Skillet.db.profile.plugins.ATR.useSearchExact
+	if type(item) == "table" then
+		id  = item.id
+		quantity = item.count
+		name = C_Item.GetItemInfo(id)
+		vendor = Skillet:VendorSellsReagent(id)
+	elseif type(item) == "number" then
+		id = item
+		quantity = count or 1
+		name = C_Item.GetItemInfo(id)
+		vendor = Skillet:VendorSellsReagent(id)
+	elseif type(item) == "string" then
+		local _, link = C_Item.GetItemInfo(item)
+		if link then
+			id = Skillet:GetItemIDFromLink(link)
+			--DA.DEBUG(1, "addItem: item= "..tostring(item)..", id= "..tostring(id)..", link= "..DA.PLINK(link))
+		end
+		quantity = count or 1
+		name = item
+		vendor = false
+	end
+	--DA.DEBUG(1, "addItem: name= "..tostring(name)..", id= "..tostring(id)..", vendor= "..tostring(vendor))
+	if not vendor then
+		table.insert(items, name)
+		table.insert(advanced, { ["searchString"] = name, ["quantity"] = quantity, ["isExact"] = useSearchExact })
+	end
+	return name
+end
+
 function Skillet:AuctionatorSearch(whichOne)
 	--DA.DEBUG(0, "AuctionatorSearch("..tostring(whichOne)..")")
-	local shoppingListName
-	local items = {}
-	local recipe = Skillet:GetRecipeDataByTradeIndex(Skillet.currentTrade, Skillet.selectedSkill)
 	local useSearchExact = Skillet.db.profile.plugins.ATR.useSearchExact
+	local useSearchAdvanced = Skillet.db.profile.plugins.ATR.useSearchAdvanced
+	local shoppingListName
+	local recipe = Skillet:GetRecipeDataByTradeIndex(Skillet.currentTrade, Skillet.selectedSkill)
 	--DA.DEBUG(1,"AuctionatorSearch: recipe= "..DA.DUMP1(recipe))
+	clearItems()
 	if whichOne then
 		shoppingListName = L["Shopping List"]
 		local name = nil
@@ -1259,12 +1319,7 @@ function Skillet:AuctionatorSearch(whichOne)
 			return
 		end
 		for i=1,#list,1 do
-			local id  = list[i].id
-			local name = C_Item.GetItemInfo(id)
-			if name and not Skillet:VendorSellsReagent(id) then
-				table.insert (items, name)
-				--DA.DEBUG(1, "AuctionatorSearch: Item["..tostring(i).."] "..name.." ("..tostring(id)..") added")
-			end
+			addItem(list[i])
 		end
 	else
 		if not recipe then
@@ -1285,11 +1340,10 @@ function Skillet:AuctionatorSearch(whichOne)
 		if (shoppingListName) then
 			if recipe.tradeID == 7411 and not Skillet.isCraft then
 				if recipe.scrollID then
-					local scrollName = C_Item.GetItemInfo(recipe.scrollID)
-					table.insert(items, scrollName)
+					addItem(recipe.scrollID, 1)
 				end
 			elseif not recipe.salvage then
-				table.insert(items, shoppingListName)
+				addItem(shoppingListName)
 			end
 		end
 --
@@ -1309,21 +1363,15 @@ function Skillet:AuctionatorSearch(whichOne)
 				id = reagent.id
 			end
 			if id then
-				local reagentName = C_Item.GetItemInfo(id)
-				if (reagentName) then
-					if not Skillet:VendorSellsReagent(id) then
-						table.insert (items, reagentName)
-						DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..reagentName)
-					else
-						DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..reagentName)
-					end
-				end
+				local reagentName = addItem(id, needed)
+				--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..tostring(reagentName))
+			else
+				--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..tostring(reagentName))
 			end
 		end
 		if recipe.salvage then
 			--DA.DEBUG(1,"AuctionatorSearch: recipe= "..DA.DUMP1(recipe))
 			--DA.DEBUG(1, "AuctionatorSearch: numSalvage= "..tostring(#recipe.salvage)..", salvage= "..DA.DUMP(recipe.salvage))
-			useSearchExact = true
 			for i=1, #recipe.salvage do
 				local id = recipe.salvage[i]
 				local quality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(id)
@@ -1331,7 +1379,7 @@ function Skillet:AuctionatorSearch(whichOne)
 					local name, bname = self:nameWithQuality(id)
 					if (bname) then
 						if not Skillet:VendorSellsReagent(id) then
-							table.insert (items, bname)
+							addItem(bname)
 							--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..bname)
 						else
 							--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..bname)
@@ -1346,7 +1394,7 @@ function Skillet:AuctionatorSearch(whichOne)
 				local name, bname = self:nameWithQuality(id)
 				if (bname) then
 					if not Skillet:VendorSellsReagent(id) then
-						table.insert (items, bname)
+						addItem(bname)
 						--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..bname)
 					else
 						--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..bname)
@@ -1365,7 +1413,10 @@ function Skillet:AuctionatorSearch(whichOne)
 	end
 --]]
 	if Skillet.auctionOpen then
-		if useSearchExact and Auctionator.API.v1.MultiSearchExact then
+		if useSearchAdvanced and Auctionator.API.v1.MultiSearchAdvanced then
+			--DA.DEBUG(0, "AuctionatorSearch: (advanced) addonName= "..tostring(addonName)..", items= "..DA.DUMP1(advanced))
+			Auctionator.API.v1.MultiSearchAdvanced(addonName, advanced)
+		elseif useSearchExact and Auctionator.API.v1.MultiSearchExact then
 			--DA.DEBUG(0, "AuctionatorSearch: (exact) addonName= "..tostring(addonName)..", items= "..DA.DUMP1(items))
 			Auctionator.API.v1.MultiSearchExact(addonName, items)
 		elseif Auctionator.API.v1.MultiSearch then
