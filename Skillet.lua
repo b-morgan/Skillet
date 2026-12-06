@@ -190,6 +190,9 @@ function Skillet:EnableBlizzardFrame()
 	if Skillet.isRetail or self.db.profile.hide_blizzard_frame then
 		ShowUIPanel(ProfessionsFrame)
 	elseif self.db.profile.scale_blizzard_frame then
+		if not ProfessionsFrame:isVisible() then
+			ShowUIPanel(ProfessionsFrame)
+		end
 		ProfessionsFrame:SetScale(self.db.profile.scale_blizzard_up or 1.0)
 	end
 	self.BlizzardUIshowing = true	

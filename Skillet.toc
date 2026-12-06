@@ -97,7 +97,7 @@ Plugins\OribosExchange.lua
 Plugins\AuctionDB.lua
 Plugins\MissingTradeSkillsList.lua [AllowLoadGameType forever]
 Plugins\TrainerSpells.lua [AllowLoadGameType forever]
-Plugins\SkillUp.lua [AllowLoadGameType forever]
+Plugins\SkillUpForever.lua [AllowLoadGameType forever]
 #### Obsolete or Unused Addons
 ## Plugins\TheUndermineJournal.lua
 
