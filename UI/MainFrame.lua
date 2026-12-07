@@ -1899,7 +1899,7 @@ function Skillet:getLvlUpChance()
 		return 100
 	else
 		local percent = ((gray - currentLevel) / ( gray - yellow )) * 100
-		if mult and mult ~= 0 and mult ~= 1) then
+		if mult and mult ~= 0 and mult ~= 1 then
 			percent = percent * mult
 			used = true
 		end
