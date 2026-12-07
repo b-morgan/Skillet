@@ -27,6 +27,7 @@ local COLORGREEN =  "|cff40c040"
 local COLORGRAY =   "|cff808080"
 local COLORRED =    "|cffff0000"
 local COLORWHITE =  "|cffffffff"
+local COLORBLUE =   "|cff95fcff"
 --
 -- Colors used in the "0/0/0" strings and tooltips
 --
@@ -218,10 +219,10 @@ function Skillet:UpdateDetailWindow(skillIndex)
 		SkilletSkillName:SetText(recipe.name)
 		SkilletRecipeNotesButton:Show()
 		if recipe.spellID then
-			local orange,yellow,green,gray,bonus = self:GetTradeSkillLevels(recipe.spellID)
-			--DA.DEBUG(1,"UpdateDetailsWindow: orange= "..tostring(orange)..", yellow= "..tostring(yellow)..", green= "..tostring(green)..", gray= "..tostring(gray)..", bonus= "..tostring(bonus))
-			if not gray or not green or not yellow or not orange or not bonus then
-				--DA.DEBUG(1,"UpdateDetailsWindow: orange= "..tostring(orange)..", yellow= "..tostring(yellow)..", green= "..tostring(green)..", gray= "..tostring(gray)..", bonus= "..tostring(bonus))
+			local orange,yellow,green,gray,bonus,mult = self:GetTradeSkillLevels(recipe.spellID)
+			--DA.DEBUG(1,"UpdateDetailsWindow: orange= "..tostring(orange)..", yellow= "..tostring(yellow)..", green= "..tostring(green)..", gray= "..tostring(gray)..", bonus= "..tostring(bonus)..", mult= "..tostring(mult))
+			if not gray or not green or not yellow or not orange or not bonus or not mult then
+				--DA.DEBUG(1,"UpdateDetailsWindow: orange= "..tostring(orange)..", yellow= "..tostring(yellow)..", green= "..tostring(green)..", gray= "..tostring(gray)..", bonus= "..tostring(bonus)..", mult= "..tostring(mult))
 			else
 --
 -- Save the actual values
@@ -232,6 +233,7 @@ function Skillet:UpdateDetailWindow(skillIndex)
 				SkilletRankFrame.yellow = yellow
 				SkilletRankFrame.orange = orange
 				SkilletRankFrame.bonus = bonus
+				SkilletRankFrame.mult = mult
 --
 -- Set the graphical values
 --
@@ -243,10 +245,14 @@ function Skillet:UpdateDetailWindow(skillIndex)
 					s:Show()
 				end
 				if self.db.profile.enhanced_chance_display then
-					local chance = self:getLvlUpChance()
+					local chance, used = self:getLvlUpChance()
 					chance = math.floor(chance*10)/10		-- one decimal is enough
 					if Skillet.isForever and bonus ~= 0 then
-						SkilletRankFrameSkillChance:SetText(COLORORANGE..orange.."|r/"..COLORYELLOW..yellow.."|r/"..COLORGREEN..green.."|r/"..COLORGRAY..gray.."|r/ "..L["Chance"]..": "..chance.."% "..L["Bonus"]..": "..bonus.."%")
+						if used then
+							SkilletRankFrameSkillChance:SetText(COLORORANGE..orange.."|r/"..COLORYELLOW..yellow.."|r/"..COLORGREEN..green.."|r/"..COLORGRAY..gray.."|r/ "..L["Chance"]..": "..COLORBLUE..chance.."%|r "..L["Bonus"]..": "..bonus.."%")
+						else	
+							SkilletRankFrameSkillChance:SetText(COLORORANGE..orange.."|r/"..COLORYELLOW..yellow.."|r/"..COLORGREEN..green.."|r/"..COLORGRAY..gray.."|r/ "..L["Chance"]..": "..COLORWHITE..chance.."%|r "..L["Bonus"]..": "..bonus.."%")
+						end
 					else
 						SkilletRankFrameSkillChance:SetText(COLORORANGE..orange.."|r/"..COLORYELLOW..yellow.."|r/"..COLORGREEN..green.."|r/"..COLORGRAY..gray.."|r/ "..L["Chance"]..": "..chance.."%")
 					end

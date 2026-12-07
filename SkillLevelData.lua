@@ -125,6 +125,7 @@ function Skillet:GetTradeSkillLevels(spellID)
 	local a, b, c, d
 	local a1, b1, c1, d1
 	local bonus = 0
+	local mult = 1
 	if spellID then
 		if type(spellID) == 'number' and spellID ~= 0 then
 			levelsByRecipe = SkillLineAbility[spellID]
@@ -156,6 +157,7 @@ function Skillet:GetTradeSkillLevels(spellID)
 --			c1 = r.green
 --			d1 = r.grey
 			bonus = r.chanceBonus
+			mult = r.chanceMultiplier 
 			if a1 ~= 1 then
 				a = a1
 			end
@@ -170,7 +172,7 @@ function Skillet:GetTradeSkillLevels(spellID)
 		b = (tonumber(b) or 0) + rb
 		c = (tonumber(c) or 0) + rb
 		d = (tonumber(d) or 0) + rb
-		return a, b, c, d, bonus or 0
+		return a, b, c, d, bonus or 0, mult or 1
 	end -- spellID
 --
 -- Searching SpellID failed.
@@ -193,7 +195,7 @@ function Skillet:GetTradeSkillLevels(spellID)
 	b = (tonumber(b) or 0)
 	c = (tonumber(c) or 0)
 	d = (tonumber(d) or 0)
-	return a, b, c, d, bonus or 0
+	return a, b, c, d, bonus or 0, mult or 1
 end -- Skillet:GetTradeSkillLevels
 
 function Skillet:GetTradeSkillLevelColor(itemID, rank)
@@ -225,27 +227,29 @@ function Skillet:PrintTradeSkillLevel(spellID)
 	DA.MARK3("PrintTradeSkillLevel: #SkillLineAbility= "..tostring(tablelength(self.db.global.SkillLineAbility)))
 	DA.MARK3("PrintTradeSkillLevel: #NameToSpellID= "..tostring(tablelength(self.db.global.NameToSpellID)))
 	if spellID then
-		local a1, b1, c1, d1, bonus = self:GetTradeSkillLevels(spellID)
+		local a1, b1, c1, d1, bonus, mult = self:GetTradeSkillLevels(spellID)
 		DA.MARK3("PrintTradeSkillLevel: spellID= "..tostring(spellID))
 		DA.MARK3("PrintTradeSkillLevel: levels= "..tostring(a1).."/"..tostring(b1).."/"..tostring(c1).."/"..tostring(d1))
 		DA.MARK3("PrintTradeSkillLevel: bonus= "..tostring(bonus))
+		DA.MARK3("PrintTradeSkillLevel: mult= "..tostring(mult))
 		local SkillLineAbility = Skillet.db.global.SkillLineAbility
 		if SkillLineAbility and SkillLineAbility[spellID] then
 			DA.MARK3("PrintTradeSkillLevel: SkillLineAbility= "..tostring(SkillLineAbility[spellID]))
-			if 	SkillUpForever and SkillUpForever.API.RecipeSkill then
-				a1, b1, c1, d1, bonus = SkillUpForever.API.RecipeSkill(spellID)
-				DA.MARK3("PrintTradeSkillLevel: a1= "..tostring(a1)..", b1= "..tostring(b1)..", c1= "..tostring(c1)..", d1= "..tostring(d1)..", bonus= "..tostring(bonus))
+			DA.MARK3("PrintTradeSkillLevel: WorkingOvertimePoints= "..tostring(WorkingOvertimePoints()))
+			if SkillUpForever and SkillUpForever.API.RecipeSkill then
+				DA.MARK3("PrintTradeSkillLevel: spellID= "..tostring(spellID)..", r= "..DA.DUMP(SkillUpForever.API.RecipeSkill(spellID)))
 			end
 		end
 	end
 end
 
 function Skillet:PrintTradeSkillLevelByName(spellName)
+	DA.DEBUG(0,"PrintTradeSkillLevelByName("..DA.PLINK(spellName)..")")
+	local spellID
 	if Skillet.db.global.NameToSpellID then
-		local spellID = Skillet.db.global.NameToSpellID[spellName]
-		if spellID then
-			self:PrintTradeSkillLevel(spellID)
-		end
+		spellID = Skillet.db.global.NameToSpellID[spellName]
+	end
+	if spellID then
+		self:PrintTradeSkillLevel(spellID)
 	end
 end
-				

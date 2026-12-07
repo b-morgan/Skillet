@@ -27,6 +27,7 @@ local COLORGREEN =  "|cff40c040"
 local COLORGRAY =   "|cff808080"
 local COLORRED =    "|cffff0000"
 local COLORWHITE =  "|cffffffff"
+local COLORBLUE =   "|cff95fcff"
 --
 -- Colors used in the "0/0/0" strings and tooltips
 --
@@ -1882,13 +1883,15 @@ function Skillet:getLvlUpChance()
 --
 -- (assumes that SkilletRankFrame has been populated before calling this function)
 --
-	local skilRanks = Skillet:GetSkillRanks(Skillet.currentPlayer, Skillet.currentTrade)
+	local used = false
+	local skillRanks = Skillet:GetSkillRanks(Skillet.currentPlayer, Skillet.currentTrade)
 	local currentLevel, maxLevel = 0, 0
-	if skilRanks then
-		currentLevel, maxLevel = skilRanks.rank, skilRanks.maxRank
+	if skillRanks then
+		currentLevel, maxLevel = skillRanks.rank, skillRanks.maxRank
 	end
 	local gray = SkilletRankFrame.gray
 	local yellow = SkilletRankFrame.yellow
+	local mult = SkilletRankFrame.mult
 	--DA.DEBUG(0,"getLvlUpChance: currentLevel= "..tostring(currentLevel)..", gray= "..tostring(gray)..", yellow= "..tostring(yellow))
 	if (currentLevel > gray) then
 		return 0
@@ -1896,10 +1899,14 @@ function Skillet:getLvlUpChance()
 		return 100
 	else
 		local percent = ((gray - currentLevel) / ( gray - yellow )) * 100
+		if mult and mult ~= 0 and mult ~= 1) then
+			percent = percent * mult
+			used = true
+		end
 		if percent > 100 then
 			percent = 100
 		end
-		return percent
+		return percent, used
 	end
 end
 
@@ -1925,9 +1932,13 @@ function Skillet:RankFrame_OnEnter(button)
 	local yellow = SkilletRankFrame.subRanks.orange:GetValue()
 	local orange = SkilletRankFrame.subRanks.red:GetValue()
 	-- lets add the chance to level up that skill with that receipt
-	local chance = self:getLvlUpChance()
+	local chance, used = self:getLvlUpChance()
 	chance = math.floor(chance*10)/10		-- one decimal is enough
-	GameTooltip:AddLine(COLORORANGE..orange.."|r/"..COLORYELLOW..yellow.."|r/"..COLORGREEN..green.."|r/"..COLORGRAY..gray.."|r/ Chance:"..chance.."|r%")
+	if used then
+		GameTooltip:AddLine(COLORORANGE..orange.."|r/"..COLORYELLOW..yellow.."|r/"..COLORGREEN..green.."|r/"..COLORGRAY..gray.."|r/ Chance: "..COLORBLUE..chance.."%|r")
+	else
+		GameTooltip:AddLine(COLORORANGE..orange.."|r/"..COLORYELLOW..yellow.."|r/"..COLORGREEN..green.."|r/"..COLORGRAY..gray.."|r/ Chance: "..COLORWHITE..chance.."%|r")
+	end
 	GameTooltip:Show()
 end
 

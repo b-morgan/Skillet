@@ -1324,14 +1324,16 @@ Skillet.options =
 			end,
 			order = 82
 		},
-		printskilllevel = {
+		printskill = {
 			type = "input",
-			name = "PrintSkillLevel",
+			name = "PrintSkill",
 			desc = "Print data from the SkillLevel tables",
 			get = nil,
 			set = function(self,value)
 				if tonumber(value) then
-					Skillet:PrintTradeSkillLevel(tonumber(value))
+					Skillet:PrintTradeSkillLevel(value)
+				elseif string.find(value,"|H") then
+					Skillet:PrintTradeSkillLevel(Skillet:GetItemIDFromLink(value))
 				else
 					Skillet:PrintTradeSkillLevelByName(value)
 				end
