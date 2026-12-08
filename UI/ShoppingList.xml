@@ -63,7 +63,7 @@
 
 <Frame name="SkilletShoppingListItemButtonTemplate_Suffix" hidden="false" virtual="true">
 	<Size>
-		<AbsDimension x="230" y="16"/>
+		<AbsDimension x="100" y="16"/>
 	</Size>
 	<Layers>
 		<Layer level="OVERLAY">
@@ -79,7 +79,7 @@
 
 <Frame name="SkilletShoppingListItemButtonTemplate_Player" hidden="false" virtual="true">
 	<Size>
-		<AbsDimension x="50" y="16"/>
+		<AbsDimension x="125" y="16"/>
 	</Size>
 	<Layers>
 		<Layer level="OVERLAY">
@@ -110,7 +110,7 @@
 			<Anchors>
 				<Anchor point="LEFT">
 					<Offset>
-						<AbsDimension x="34" y="0"/>
+						<AbsDimension x="125" y="0"/>
 					</Offset>
 				</Anchor>
 			</Anchors>
@@ -126,9 +126,9 @@
 		</Frame>
 		<Frame name="$parentPlayer" inherits="SkilletShoppingListItemButtonTemplate_Player">
 			<Anchors>
-				<Anchor point="LEFT" relativeTo="$parent" relativePoint="LEFT">
+				<Anchor point="LEFT" relativeTo="$parentSuffix" relativePoint="RIGHT">
 					<Offset>
-						<AbsDimension x="268" y="0"/>
+						<AbsDimension x="100" y="0"/>
 					</Offset>
 				</Anchor>
 			</Anchors>

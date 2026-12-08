@@ -1417,7 +1417,7 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 --
 	local itemOffset = FauxScrollFrame_GetOffset(SkilletShoppingListList)
 	--DA.DEBUG(1,"UpdateShoppingListWindow: itemOffset= "..tostring(itemOffset))
-	local width = SkilletShoppingListList:GetWidth()
+	local width = math.ceil(SkilletShoppingListList:GetWidth())
 	local totalPrice = 0
 	for i=1, button_count, 1 do
 		num_buttons = math.max(num_buttons, i)
@@ -1429,18 +1429,22 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 		local player = _G[button:GetName() .. "PlayerText"]
 		button:SetWidth(width)
 		local button_width = width - 5
-		local count_width  = math.max(button_width * 0.1, 30)
-		local player_width = math.max(button_width * 0.3, 100)
-		local name_width   = math.max(button_width - count_width - player_width, 125)
+		local count_width  = math.ceil(math.max(button_width * 0.1, 40))
+		local player_width = math.ceil(math.max(button_width * 0.3, 130))
+		local name_width   = math.ceil(button_width - count_width - player_width)
+		--DA.DEBUG(1,"UpdateShoppingListWindow: button= "..tostring(button_width)..", count= "..tostring(count_width)..", name= "..tostring(name_width)..", player= "..tostring(player_width))
 		count:SetWidth(count_width)
 		name:SetWordWrap(false)
 		name:SetWidth(name_width)
 		name:SetPoint("LEFT", count:GetName(), "RIGHT", 4)
+		suffix:SetPoint("RIGHT", name:GetName(), "RIGHT", 4)
 		player:SetWidth(player_width)
+		player:SetWordWrap(false)
 		player:SetPoint("LEFT", name:GetName(), "RIGHT", 4)
 		if itemIndex <= numItems then
 			count:SetText(self.cachedShoppingList[itemIndex].count)
-			name:SetText(C_Item.GetItemInfo(self.cachedShoppingList[itemIndex].id))
+			local id_name = C_Item.GetItemInfo(self.cachedShoppingList[itemIndex].id)
+			name:SetText(id_name)
 			if Skillet.db.profile.shopping_list_prices then
 				local id = self.cachedShoppingList[itemIndex].id
 				local count = self.cachedShoppingList[itemIndex].count
@@ -1456,9 +1460,11 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 			else
 				suffix:SetText("")
 			end
-			player:SetText(self.cachedShoppingList[itemIndex].player)
+			player:SetText("    "..self.cachedShoppingList[itemIndex].player)
 			button.id  = self.cachedShoppingList[itemIndex].id
 			button.count = self.cachedShoppingList[itemIndex].count
+			button.name = id_name
+			button.suffix = self.cachedShoppingList[itemIndex].suffix
 			button.player = self.cachedShoppingList[itemIndex].player
 			button:Show()
 			name:Show()
