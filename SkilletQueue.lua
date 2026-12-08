@@ -876,14 +876,14 @@ end
 function Skillet:UNIT_SPELLCAST_SENT(event, unit, target, castGUID, spellID)
 	DA.TRACE("UNIT_SPELLCAST_SENT(", unit, target, castGUID, spellID, ")")
 	if unit == "player" then
-		self:IgnoreCast(spellID)
+		self:IgnoreCast(spellID, event)
 	end
 end
 
 function Skillet:UNIT_SPELLCAST_START(event, unitTarget, castGUID, spellID)
 	DA.TRACE("UNIT_SPELLCAST_START(", unitTarget, castGUID, spellID, ")")
 	if unitTarget == "player" then
-		self:IgnoreCast(spellID)
+		self:IgnoreCast(spellID, event)
 	end
 end
 
@@ -897,7 +897,7 @@ function Skillet:UNIT_SPELLCAST_SUCCEEDED(event, unitTarget, castGUID, spellID)
 			DA.DEBUG(0,"UNIT_SPELLCAST_SUCCEEDED: "..tostring(unitTarget)..", "..tostring(spellID))
 			self:ContinueCast(spellID)
 		else
-			self:IgnoreCast(spellID)
+			self:IgnoreCast(spellID, event)
 		end
 	end
 end
@@ -907,12 +907,12 @@ function Skillet:UNIT_SPELLCAST_FAILED(event, unitTarget, castGUID, spellID)
 	if unitTarget == "player" then
 		if self.processingLevel and self.processingLevel ~= 0 and self.processingSpellID then
 			DA.DEBUG(0,"UNIT_SPELLCAST_FAILED: "..tostring(castGUID)..", "..tostring(spellID)..", "..tostring(self.processingSpellID))
-			self:StopCast(self.processingSpellID)
+			self:StopCast(self.processingSpellID, event)
 		elseif spellID and spellID == self.processingSpellID then
 			DA.DEBUG(0,"UNIT_SPELLCAST_FAILED: "..tostring(unitTarget)..", "..tostring(spellID))
-			self:StopCast(spellID)
+			self:StopCast(spellID, event)
 		else
-			self:IgnoreCast(spellID)
+			self:IgnoreCast(spellID, event)
 		end
 	end
 end
@@ -922,16 +922,16 @@ function Skillet:UNIT_SPELLCAST_FAILED_QUIET(event, unitTarget, castGUID, spellI
 	if unitTarget == "player" then
 		if self.processingLevel and self.processingLevel ~= 0 and self.processingSpellID then
 			DA.DEBUG(0,"UNIT_SPELLCAST_FAILED_QUIET: "..tostring(unitTarget)..", "..tostring(spellID)..", "..tostring(self.processingSpellID))
-			self:StopCast(self.processingSpellID)
+			self:StopCast(self.processingSpellID, event)
 		elseif spellID and spellID == self.processingSpellID then
 			DA.DEBUG(0,"UNIT_SPELLCAST_FAILED_QUIET: "..tostring(unitTarget)..", "..tostring(spellID))
 			if Skillet.isForever and self.processingCommand.recipeType == Enum.TradeskillRecipeType.Enchant then
 				self:ContinueCast(spellID)
 			else
-				self:StopCast(spellID)
+				self:StopCast(spellID, event)
 			end
 		else
-			self:IgnoreCast(spellID)
+			self:IgnoreCast(spellID, event)
 		end
 	end
 end
@@ -941,12 +941,12 @@ function Skillet:UNIT_SPELLCAST_INTERRUPTED(event, unitTarget, castGUID, spellID
 	if unitTarget == "player" then
 		if self.processingLevel and self.processingLevel ~= 0 and self.processingSpellID then
 			DA.DEBUG(0,"UNIT_SPELLCAST_INTERRUPTED: "..tostring(unitTarget)..", "..tostring(spellID)..", "..tostring(self.processingSpellID))
-			self:StopCast(self.processingSpellID)
+			self:StopCast(self.processingSpellID, event)
 		elseif spellID and spellID == self.processingSpellID then
 			DA.DEBUG(0,"UNIT_SPELLCAST_INTERRUPTED: "..tostring(unitTarget)..", "..tostring(spellID))
-			self:StopCast(spellID)
+			self:StopCast(spellID, event)
 		else
-			self:IgnoreCast(spellID)
+			self:IgnoreCast(spellID, event)
 		end
 	end
 end
@@ -954,14 +954,14 @@ end
 function Skillet:UNIT_SPELLCAST_DELAYED(event, unitTarget, castGUID, spellID)
 	DA.TRACE("UNIT_SPELLCAST_DELAYED(", unitTarget, castGUID, spellID, ")")
 	if unitTarget == "player" then
-		self:IgnoreCast(spellID)
+		self:IgnoreCast(spellID, event)
 	end
 end
 
 function Skillet:UNIT_SPELLCAST_STOP(event, unitTarget, castGUID, spellID)
 	DA.TRACE("UNIT_SPELLCAST_STOP(", unitTarget, castGUID, spellID, ")")
 	if unitTarget == "player" then
-		self:IgnoreCast(spellID)
+		self:IgnoreCast(spellID, event)
 	end
 end
 
@@ -980,7 +980,7 @@ function Skillet:ITEM_COUNT_CHANGED(event,itemID)
 		DA.DEBUG(0,"ITEM_COUNT_CHANGED: itemID= "..tostring(itemID))
 		self:ContinueCast(self.processingSpellID)
 	else
-		self:IgnoreCast(self.processingSpellID)
+		self:IgnoreCast(self.processingSpellID, event)
 	end
 --]]
 end
@@ -995,7 +995,7 @@ end
 --
 function Skillet:ContinueCast(spellID)
 	if self.enabledState then
-		name = C_Spell.GetSpellName(spellID)
+		local name = C_Spell.GetSpellName(spellID)
 		DA.DEBUG(0,"ContinueCast("..tostring(spellID).."), "..tostring(name))
 		if spellID == self.processingSpellID then
 			DA.DEBUG(1,"ContinueCast: processingCount= "..tostring(Skillet.processingCount))
@@ -1047,10 +1047,10 @@ end
 --
 -- Stop a trade skill currently in progress. Called from UNIT_SPELLCAST_* events that indicate failure
 --
-function Skillet:StopCast(spellID)
+function Skillet:StopCast(spellID, event)
 	if self.enabledState then
-		name = C_Spell.GetSpellName(spellID)
-		--DA.DEBUG(0,"StopCast("..tostring(spellID).."), "..tostring(name))
+		local name = C_Spell.GetSpellName(spellID)
+		--DA.DEBUG(0,"StopCast("..tostring(spellID).."), "..tostring(name)..", "..tostring(event))
 		DA.MARK3(L["Crafting error"]..", spell= "..tostring(spellID)..", "..tostring(name))
 		self.queuecasting = false
 		self.processingSpell = nil
@@ -1067,10 +1067,10 @@ end
 -- Ignore a trade skill event directed at the player. Called from UNIT_SPELLCAST_* events that 
 -- don't meet expected criteria
 --
-function Skillet:IgnoreCast(spellID)
+function Skillet:IgnoreCast(spellID, event)
 	if self.enabledState then
-		name = C_Spell.GetSpellName(spellID)
-		DA.DEBUG(4,"IgnoreCast("..tostring(spellID).."), "..tostring(name))
+		local name = C_Spell.GetSpellName(spellID)
+		DA.DEBUG(4,"IgnoreCast("..tostring(spellID).."), "..tostring(name)..", "..tostring(event))
 	end
 end
 
