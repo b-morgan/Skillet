@@ -50,6 +50,23 @@ if Skillet.isForever then
 	table.insert(TradeSkillList,8613)		-- skinning (Forever Camping)
 end
 
+--
+--  a table of locale specific translations by id
+-- needed to fix Blizzard inconsistent translations
+--
+-- {tradeID, locale, old, new}
+--   locale is what GetLocale() returns
+--   old is the return from GetSpellInfo(tradeID)
+--   new is the return from GetTradeSkillLine() when the tradeskill / craft is opened
+--
+local TranslateList = {
+	{4036, "frFR", "Ingénieur", "Ingénierie"},			-- engineering
+	{3273, "frFR", "Premiers soins", "Secourisme"},		-- first aid
+	{2108, "esES", "Peletería", "Marroquinería"},		-- leatherworking
+	{3908, "esES", "Sastrería", "Costura"},				-- tailoring
+	{2108, "koKR", "가죽세공", "가죽 세공"},				-- leatherworking
+}
+
 local DifficultyNum = {
 	[0] = "optimal",
 	[1] = "medium",
@@ -521,7 +538,18 @@ function Skillet:CollectTradeSkillData()
 			self.tradeSkillNamesByID[id] = name
 		end
 	end
-	self.tradeSkillList = TradeSkillList
+	local locale = GetLocale()
+	for _,t in pairs(TranslateList) do
+		local id = t[1]
+		local loc = t[2]
+		local old = t[3]
+		local new = t[4]
+		--DA.DEBUG(2,"id= "..tostring(id)..", loc= "..tostring(loc)..", old= "..tostring(old)..", new= "..tostring(new))
+		if loc == locale then
+			self.tradeSkillIDsByName[new] = id
+		end
+	end
+	self.tradeSkillList = TradeSkillList -- for debugging only
 	--DA.DEBUG(1,"tradeSkillIDsByName= "..DA.DUMP(self.tradeSkillIDsByName))
 	--DA.DEBUG(1,"tradeSkillNamesByID= "..DA.DUMP(self.tradeSkillNamesByID))
 end
