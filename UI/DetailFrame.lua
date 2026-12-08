@@ -109,6 +109,7 @@ function Skillet:HideDetailWindow()
 	SkilletExtraDetailTextRight:Hide()
 	SkilletAuctionatorButton:Hide()
 	SkilletHighlightFrame:Hide()
+	SkilletRankFrameSkillChance:Hide()
 	SkilletFrame.selectedSkill = -1;
 --
 -- Always want these set.
