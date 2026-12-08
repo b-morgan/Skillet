@@ -31,8 +31,9 @@ Skillet.NewsData = {
 			{	name = "Changes",
 				data = {
 					{ header = "UI", body = "Change frame resize code" },
-					{ header = "ShoppingList", body = "Add optional AH costs" },
-					{ header = "Plugins", body = "Update Auctionator" },
+					{ header = "ShoppingList", body = "Add optional AH costs\nRework column width calculations" },
+					{ header = "Data", body = "Add Profession name translations, issue #160" },
+					{ header = "Plugins", body = "Update Auctionator, issue #161" },
 				},
 			},
 			{	name = "Forever",
