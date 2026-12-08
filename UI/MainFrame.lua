@@ -321,13 +321,13 @@ function Skillet:CreateTradeSkillWindow()
 -- Lets play the resize me game!
 --
 	local framesize = tcopy(Skillet.FrameSize.SkilletFrame)
-	DA.MARK3("framesize= "..DA.DUMP1(framesize))
+	--DA.DEBUG("framesize= "..DA.DUMP1(framesize))
 	framesize[1] = SKILLET_SKILLLIST_MIN_WIDTH -- minwidth of the recipe list
 	framesize[1] = framesize[1] +
 			   20 +                            -- padding between scroll and detail
 			   SKILLET_REAGENT_MIN_WIDTH +     -- reagent window (fixed width)
 			   10                              -- padding about window borders
-	DA.MARK3("framesize= "..DA.DUMP1(framesize))
+	--DA.DEBUG("framesize= "..DA.DUMP1(framesize))
 	self:EnableResize(frame, framesize, Skillet.UpdateTradeSkillWindow)
 --
 -- Set up the sorting methods here
@@ -2426,8 +2426,8 @@ function Skillet:UpdateQueueWindow()
 						optionals = " +"..tostring(c)
 					end
 				end
-				local tname = queueCommand.tradeName or self:GetTradeName(recipe.tradeID) or queueCommand.tradeID or recipe.tradeID
-				local rname = queueCommand.recipeName or recipe.name or queueCommand.recipeID or recipe.recipeID
+				local tname = queueCommand.tradeName 
+				local rname = queueCommand.recipeName
 				local count = queueCommand.count
 				queueName:SetText(tname..":"..rname..optionals)
 				queueCount:SetText(count)
