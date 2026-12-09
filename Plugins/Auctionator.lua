@@ -1267,10 +1267,9 @@ local function clearItems()
 	advanced = {}
 end
 
-local function addItem(item, count)
-	--DA.DEBUG(0,"addItem("..DA.DUMP(item)..", "..tostring(count)..") type= "..type(item))
+local function addItem(item, exact, count)
+	--DA.DEBUG(0,"addItem("..DA.DUMP(item)..", "..tostring(exact).."..", "..tostring(count)..") type= "..type(item))
 	local id, quantity, name, vendor
-	local useSearchExact = Skillet.db.profile.plugins.ATR.useSearchExact
 	if type(item) == "table" then
 		id  = item.id
 		quantity = item.count
@@ -1294,7 +1293,7 @@ local function addItem(item, count)
 	--DA.DEBUG(1, "addItem: name= "..tostring(name)..", id= "..tostring(id)..", vendor= "..tostring(vendor))
 	if not vendor then
 		table.insert(items, name)
-		table.insert(advanced, { ["searchString"] = name, ["quantity"] = quantity, ["isExact"] = useSearchExact })
+		table.insert(advanced, { ["searchString"] = name, ["quantity"] = quantity, ["isExact"] = exact })
 	end
 	return name
 end
@@ -1307,6 +1306,12 @@ function Skillet:AuctionatorSearch(whichOne)
 	local recipe = Skillet:GetRecipeDataByTradeIndex(Skillet.currentTrade, Skillet.selectedSkill)
 	--DA.DEBUG(1,"AuctionatorSearch: recipe= "..DA.DUMP1(recipe))
 	clearItems()
+	if IsAltKeyDown() then
+		useSearchExact = not useSearchExact
+	end
+	if IsControlKeyDown() then
+		useSearchAdvanced = not useSearchAdvanced
+	end
 	if whichOne then
 		shoppingListName = L["Shopping List"]
 		local name = nil
@@ -1319,7 +1324,7 @@ function Skillet:AuctionatorSearch(whichOne)
 			return
 		end
 		for i=1,#list,1 do
-			addItem(list[i])
+			addItem(list[i], useSearchExact)
 		end
 	else
 		if not recipe then
@@ -1340,10 +1345,10 @@ function Skillet:AuctionatorSearch(whichOne)
 		if (shoppingListName) then
 			if recipe.tradeID == 7411 and not Skillet.isCraft then
 				if recipe.scrollID then
-					addItem(recipe.scrollID, 1)
+					addItem(recipe.scrollID, useSearchExact, 1)
 				end
 			elseif not recipe.salvage then
-				addItem(shoppingListName)
+				addItem(shoppingListName, useSearchExact)
 			end
 		end
 --
@@ -1363,7 +1368,7 @@ function Skillet:AuctionatorSearch(whichOne)
 				id = reagent.id
 			end
 			if id then
-				local reagentName = addItem(id, needed)
+				local reagentName = addItem(id, useSearchExact, needed)
 				--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..tostring(reagentName))
 			else
 				--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..tostring(reagentName))
@@ -1379,7 +1384,7 @@ function Skillet:AuctionatorSearch(whichOne)
 					local name, bname = self:nameWithQuality(id)
 					if (bname) then
 						if not Skillet:VendorSellsReagent(id) then
-							addItem(bname)
+							addItem(bname, useSearchExact)
 							--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..bname)
 						else
 							--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..bname)
@@ -1394,7 +1399,7 @@ function Skillet:AuctionatorSearch(whichOne)
 				local name, bname = self:nameWithQuality(id)
 				if (bname) then
 					if not Skillet:VendorSellsReagent(id) then
-						addItem(bname)
+						addItem(bname, useSearchExact)
 						--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..bname)
 					else
 						--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..bname)
