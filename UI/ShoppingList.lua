@@ -1400,6 +1400,7 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 	end
 	local height = SkilletShoppingListParent:GetHeight()
 	local width = SkilletShoppingListParent:GetWidth() - 30 -- Allow for scrollbars
+	local pad = "    " -- when prices are shown, separate the price from the player 
 	--DA.DEBUG(1,"UpdateShoppingListWindow: height= "..tostring(height)..", SKILLET_SHOPPING_LIST_HEIGHT= "..tostring(SKILLET_SHOPPING_LIST_HEIGHT))
 	--DA.DEBUG(1,"UpdateShoppingListWindow: SkilletShoppingListParent width= "..tostring(width))
 	local button_count = height / SKILLET_SHOPPING_LIST_HEIGHT
@@ -1456,11 +1457,11 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 				end
 				value = value * count
 				totalPrice = totalPrice + value
-				suffix:SetText(Skillet:FormatMoneyFull(value, true))
+				suffix:SetText(Skillet:FormatMoneyFull(value, true)..pad)
 			else
 				suffix:SetText("")
 			end
-			player:SetText("    "..self.cachedShoppingList[itemIndex].player)
+			player:SetText(self.cachedShoppingList[itemIndex].player)
 			button.id  = self.cachedShoppingList[itemIndex].id
 			button.count = self.cachedShoppingList[itemIndex].count
 			button.name = id_name
@@ -1476,7 +1477,7 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 			button:Show()
 			name:SetText("")
 			name:Hide()
-			suffix:SetText(Skillet:FormatMoneyFull(totalPrice, true))
+			suffix:SetText(Skillet:FormatMoneyFull(totalPrice, true)..pad)
 			suffix:Show()
 			count:SetText("")
 			count:Hide()
