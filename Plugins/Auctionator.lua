@@ -1242,7 +1242,50 @@ function plugin.RecipeNameSuffix(skill, recipe)
 	return text
 end
 
-Skillet:RegisterRecipeNamePlugin("ATRPlugin")		-- we have a RecipeNamePrefix or a RecipeNameSuffix function
+function plugin.PluginItemPrice(id)
+	--DA.DEBUG(0,"ATR-PluginItemPrice: id= "..tostring(id))
+	local value = 0
+	local custom = ""
+	if id and Skillet.db.profile.plugins.ATR.enabled then
+		if Atr_GetAuctionBuyout then
+			value = (Atr_GetAuctionBuyout(id) or 0)
+		elseif Auctionator and Auctionator.API.v1.GetAuctionPriceByItemID then
+			value = (Auctionator.API.v1.GetAuctionPriceByItemID(addonName, id) or 0)
+		else
+			value = 0
+		end
+		if value == 0 and Skillet:VendorSellsReagent(id) then
+			if Skillet.db.profile.plugins.ATR.buyablePrices then
+				if Skillet.db.profile.plugins.ATR.useVendorCalc then
+					local buyFactor = Skillet.db.profile.plugins.ATR.buyFactor or buyFactorDef
+					value = ( select(11,C_Item.GetItemInfo(id)) or 0 ) * buyFactor
+				end
+			else
+				value = 0
+			end
+		end
+		if Skillet.db.profile.plugins.ATR.customPrice then
+			local name = C_Item.GetItemInfo(id) or id
+			local server = Skillet.data.server or 0
+			local customPrice = Skillet.db.global.customPrice[server]
+			if customPrice and customPrice[id] then
+				--DA.DEBUG(0,"ATR-PluginItemPrice: id= "..tostring(id)..", "..DA.DUMP1(customPrice[id]))
+				if customPrice[id].name and customPrice[id].name ~= name then
+					--DA.DEBUG(0,"ATR-PluginItemPrice: name mismatch: "..tostring(name)..", "..tostring(customPrice[id].name))
+					customPrice[id].name = name
+				end
+				if customPrice[id].value and customPrice[id].value < value then
+					--DA.DEBUG(0,"ATR-PluginItemPrice: substitute: "..tostring(customPrice[id].value).." for: "..tostring(value))
+					value = customPrice[id].value
+					custom = " |cffff8040*|r"
+				end
+			end
+		end
+	end
+	return value, custom
+end
+
+Skillet:RegisterRecipeNamePlugin("ATRPlugin")		-- we have a RecipeNamePrefix, RecipeNameSuffix, and/or PluginItemPrice function
 
 Skillet:RegisterDisplayDetailPlugin("ATRPlugin")	-- we have a GetExtraText function
 

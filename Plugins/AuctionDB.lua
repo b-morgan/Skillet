@@ -273,7 +273,6 @@ function plugin.RecipeNameSuffix(skill, recipe)
 	local text
 	if not recipe then return end
 	local itemID = recipe.itemID
-	local auctionData = {}
 	if Skillet.db.profile.plugins.AHDB.enabled and itemID and AuctionDB then
 		local buyout = AHDB_Price(itemID) * recipe.numMade
 		if Skillet.db.profile.plugins.AHDB.reagentPrices then
@@ -314,6 +313,15 @@ function plugin.RecipeNameSuffix(skill, recipe)
 		end
 	end
 	return text
+end
+
+function plugin.PluginItemPrice(id)
+	--DA.DEBUG(0,"AHDB-PluginItemPrice: id= "..tostring(id))
+	local value = 0
+	if id and Skillet.db.profile.plugins.AHDB.enabled and AuctionDB then
+		value = AHDB_Price(id)
+	end
+	return value
 end
 
 Skillet:RegisterRecipeNamePlugin("AHDBPlugin")		-- we have a RecipeNamePrefix or a RecipeNameSuffix function

@@ -206,6 +206,15 @@ function plugin.RecipeNameSuffix(skill, recipe)
 	return text, value
 end
 
-Skillet:RegisterRecipeNamePlugin("OEPlugin")		-- we have a RecipeNamePrefix or a RecipeNameSuffix function
+function plugin.PluginItemPrice(id)
+	--DA.DEBUG(0,"OE-PluginItemPrice: id= "..tostring(id))
+	local value = 0
+	if id and OEMarketInfo and Skillet.db.profile.plugins.OE.enabled then
+		value = OEMarketValue(id)
+	end
+	return value
+end
+
+Skillet:RegisterRecipeNamePlugin("OEPlugin")	-- we have a RecipeNamePrefix, RecipeNameSuffix, and/or PluginItemPrice function
 
 Skillet:RegisterDisplayDetailPlugin("OEPlugin")	-- we have a GetExtraText function

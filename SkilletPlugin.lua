@@ -25,6 +25,7 @@ Skillet.processQueuePlugins = {}	-- each plugin will register if it has a Proces
 Skillet.displayDetailPlugins = {}	-- each plugin will register if it has a GetExtraText function
 Skillet.RecipeNamePrefixes = {}		-- each plugin will register, only one can be active
 Skillet.RecipeNameSuffixes = {}		-- each plugin will register, only one can be active
+Skillet.PluginItemPrices = {}		-- each plugin will register, only one can be active
 
 Skillet.pluginsOrder = 2
 Skillet.pluginsOptions = {
@@ -91,6 +92,13 @@ function Skillet:RegisterRecipeNamePlugin(moduleName, priority)
 				Skillet.RecipeNameSuffixes[moduleName] = module
 				Skillet.registeredPlugins[moduleName] = module
 				Skillet.pluginsOptions.args.RecipeNameSuffix.values[module.options.name] = module.options.name
+			end
+--
+--  PluginItemPrice comes from the RecipeNameSuffix plugin
+--
+			if module.PluginItemPrice then
+				Skillet.PluginItemPrices[moduleName] = module
+				Skillet.registeredPlugins[moduleName] = module
 			end
 		end
 	end
@@ -224,6 +232,24 @@ function Skillet:RecipeNameSuffix(skill, recipe)
 		end
 	end
 	return text
+end
+
+function Skillet:PluginItemPrice(item)
+	--DA.DEBUG(0,"PluginItemPrice("..tostring(item)..")")
+	local price = 0
+	local custom = ""
+	local recipeNameSuffix = self.db.profile.plugins.recipeNameSuffix
+	if recipeNameSuffix and recipeNameSuffix ~= " " then
+		for k,v in pairs(Skillet.PluginItemPrices) do
+			--DA.DEBUG(1,"k= "..tostring(k)..", v= "..tostring(v))
+			if v.PluginItemPrice and v.options.name == recipeNameSuffix then
+				price, custom = v.PluginItemPrice(item)
+				--DA.DEBUG(1,"price= "..tostring(price)..", custom= "..tostring(custom))
+				break
+			end
+		end
+	end
+	return price, custom
 end
 
 function Skillet:InitializePlugins()

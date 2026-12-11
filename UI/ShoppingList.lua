@@ -1450,11 +1450,7 @@ function Skillet:UpdateShoppingListWindow(use_cached_recipes)
 				local id = self.cachedShoppingList[itemIndex].id
 				local count = self.cachedShoppingList[itemIndex].count
 				local value = 0
-				if Atr_GetAuctionBuyout then
-					value = (Atr_GetAuctionBuyout(id) or 0)
-				elseif Auctionator and Auctionator.API.v1.GetAuctionPriceByItemID then
-					value = (Auctionator.API.v1.GetAuctionPriceByItemID(addonName, id) or 0)
-				end
+				value = self:PluginItemPrice(id)
 				value = value * count
 				totalPrice = totalPrice + value
 				suffix:SetText(Skillet:FormatMoneyFull(value, true)..pad)
