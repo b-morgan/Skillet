@@ -321,13 +321,14 @@ function Skillet:CreateTradeSkillWindow()
 -- Lets play the resize me game!
 --
 	local framesize = tcopy(Skillet.FrameSize.SkilletFrame)
-	--DA.DEBUG("framesize= "..DA.DUMP1(framesize))
+	--DA.DEBUG("framesize(before)= "..DA.DUMP1(framesize))
+
 	framesize[1] = SKILLET_SKILLLIST_MIN_WIDTH -- minwidth of the recipe list
 	framesize[1] = framesize[1] +
 			   20 +                            -- padding between scroll and detail
 			   SKILLET_REAGENT_MIN_WIDTH +     -- reagent window (fixed width)
 			   10                              -- padding about window borders
-	--DA.DEBUG("framesize= "..DA.DUMP1(framesize))
+	--DA.DEBUG("framesize(after)= "..DA.DUMP1(framesize))
 	self:EnableResize(frame, framesize, Skillet.UpdateTradeSkillWindow)
 --
 -- Set up the sorting methods here
