@@ -61,6 +61,8 @@ end
 -- lower right corner only
 --
 function Skillet:EnableResize(frame, size, refresh_method)
+	DA.DEBUG(0,"EnableResize: size= "..DA.DUMP1(size))
+--	frame:SetResizeBounds(size[1], size[2])
 	frame:SetResizeBounds(size[1], size[2], size[3], size[4])
 	local sizer_se = CreateFrame("Frame", frame:GetName() .. "_SizerSoutheast", frame)
 	sizer_se:SetPoint("BOTTOMRIGHT",frame,"BOTTOMRIGHT",0,0)
