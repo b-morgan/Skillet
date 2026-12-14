@@ -1294,7 +1294,7 @@ Skillet:RegisterDisplayDetailPlugin("ATRPlugin")	-- we have a GetExtraText funct
 --  whichOne:
 --    true will search for the items in the ShoppingList
 --      entry = { ["id"] = id, ["count"] = 1, ["player"] = curPlayer, ["value"] = 0, ["source"] = "bank" }
---    false (or nil) will search for the item and reagents in currently selected recipe
+--    false (or nil) will search for the item and reagents in currently selected recipe(s)
 --
 -- list of itemNames for MultiSearch, MultiSearchExact
 --
@@ -1311,7 +1311,7 @@ local function clearItems()
 end
 
 local function addItem(item, exact, count)
-	--DA.DEBUG(0,"addItem("..DA.DUMP(item)..", "..tostring(exact).."..", "..tostring(count)..") type= "..type(item))
+	--DA.DEBUG(0,"addItem("..DA.DUMP(item)..", "..tostring(exact)..", "..tostring(count)..") type= "..type(item))
 	local id, quantity, name, vendor
 	if type(item) == "table" then
 		id  = item.id
@@ -1334,9 +1334,22 @@ local function addItem(item, exact, count)
 		vendor = false
 	end
 	--DA.DEBUG(1, "addItem: name= "..tostring(name)..", id= "..tostring(id)..", vendor= "..tostring(vendor))
+	--DA.DEBUG(1, "items= "..DA.DUMP(items)..", advanced= "..DA.DUMP(advanced))
 	if not vendor then
-		table.insert(items, name)
-		table.insert(advanced, { ["searchString"] = name, ["quantity"] = quantity, ["isExact"] = exact })
+--
+-- If there is an existing entry, increase the quantity
+--
+		local found = false
+		for i=1,#items,1 do
+			if items[i] == name then
+				found = true
+				advanced[i].quantity = advanced[i].quantity + quantity
+			end
+		end
+		if not found then
+			table.insert(items, name)
+			table.insert(advanced, { ["searchString"] = name, ["quantity"] = quantity, ["isExact"] = exact })
+		end
 	end
 	return name
 end
@@ -1356,6 +1369,9 @@ function Skillet:AuctionatorSearch(whichOne)
 		useSearchAdvanced = not useSearchAdvanced
 	end
 	if whichOne then
+--
+-- Use the ShoppingList
+--
 		shoppingListName = L["Shopping List"]
 		local name = nil
 		if not Skillet.db.profile.include_alts then
@@ -1370,87 +1386,114 @@ function Skillet:AuctionatorSearch(whichOne)
 			addItem(list[i], useSearchExact)
 		end
 	else
-		if not recipe then
+--
+-- Use the list of recipes
+--
+		local recipes = {}
+		local skillListKey = Skillet.currentPlayer..":"..Skillet.currentTrade..":"..Skillet.currentGroupLabel
+		local sortedSkillList = Skillet.data.sortedSkillList[skillListKey]
+		if sortedSkillList then
+			for i=1,sortedSkillList.count do
+				local skill = sortedSkillList[i]
+				if skill.selected and not skill.subGroup and skill.skillIndex then
+					local recipe = Skillet:GetRecipeDataByTradeIndex(Skillet.currentTrade, skill.skillIndex)
+					if recipe and recipe ~= Skillet.unknownRecipe then
+						table.insert(recipes, recipe)
+					end
+				end
+			end
+		else
+--
+-- Keep the existing single-recipe behavior when there is no multi-selection.
+--
+			local recipe = Skillet:GetRecipeDataByTradeIndex(Skillet.currentTrade, Skillet.selectedSkill)
+			if not recipe or recipe == Skillet.unknownRecipe then
+				return
+			end
+			recipes = { recipe }
+		end
+		if #recipes == 0 then
 			return
 		end
-		local itemID = recipe.itemID
+--
+-- Now have a list of recipes to process
+--
+		for recipeIndex=1,#recipes do
+			local recipe = recipes[recipeIndex]
+			local itemID = recipe.itemID
+			local rName = recipe.name
+			--DA.DEBUG(1,"AuctionatorSearch: itemID= "..tostring(itemID)..", rName= "..tostring(rName))
 --
 -- Check for Enchanting. For Wrath, Add the scroll for the enchant instead
 --
-		if Skillet.isCraft and itemID then
-			itemID = Skillet.EnchantSpellToItem[itemID] or 0
-		end
-		if itemID ~= 0 then
-			shoppingListName = C_Item.GetItemInfo(itemID)
-		else
-			shoppingListName = recipe.name
-		end
-		if (shoppingListName) then
-			if recipe.tradeID == 7411 and not Skillet.isCraft then
-				if recipe.scrollID then
-					addItem(recipe.scrollID, useSearchExact, 1)
-				end
-			elseif not recipe.salvage then
-				addItem(shoppingListName, useSearchExact)
+			if Skillet.isCraft and itemID then
+				itemID = Skillet.EnchantSpellToItem[itemID] or 0
+				rName = C_Item.GetItemInfo(itemID)
+			elseif not Skillet.isCraft and recipe.tradeID == 7411 and recipe.scrollID then
+				itemID = recipe.scrollID
+				rName = C_Item.GetItemInfo(itemID)
 			end
-		end
+			if rName and not recipe.salvage then
+				--DA.DEBUG(1,"AuctionatorSearch: adding itemID= "..tostring(itemID)..", rName= "..tostring(rName))
+				addItem(rName, useSearchExact)
+			end
 --
 -- Add the reagent names
 --
-		local i
-		for i=1, #recipe.reagentData do
-			local reagent = recipe.reagentData[i]
-			if not reagent then
-				break
-			end
-			local needed = reagent.numNeeded or 0
-			local id
-			if Skillet.isRetail or Skillet.isForever then
-				id = reagent.reagentID
-			else
-				id = reagent.id
-			end
-			if id then
-				local reagentName = addItem(id, useSearchExact, needed)
-				--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..tostring(reagentName))
-			else
-				--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..tostring(reagentName))
-			end
-		end
-		if recipe.salvage then
-			--DA.DEBUG(1,"AuctionatorSearch: recipe= "..DA.DUMP1(recipe))
-			--DA.DEBUG(1, "AuctionatorSearch: numSalvage= "..tostring(#recipe.salvage)..", salvage= "..DA.DUMP(recipe.salvage))
-			for i=1, #recipe.salvage do
-				local id = recipe.salvage[i]
-				local quality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(id)
-				if quality == nil or quality == 1 then
-					local name, bname = self:nameWithQuality(id)
-					if (bname) then
-						if not Skillet:VendorSellsReagent(id) then
-							addItem(bname, useSearchExact)
-							--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..bname)
-						else
-							--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..bname)
+			for i=1, #recipe.reagentData do
+				local reagent = recipe.reagentData[i]
+				if not reagent then
+					break
+				end
+				local needed = reagent.numNeeded or 0
+				local id
+				if Skillet.isRetail or Skillet.isForever then
+					id = reagent.reagentID
+				else
+					id = reagent.id
+				end
+				if id then
+					local reagentName = addItem(id, useSearchExact, needed)
+					--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..tostring(reagentName))
+				else
+					--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..tostring(reagentName))
+				end
+				if recipe.salvage then
+					--DA.DEBUG(1,"AuctionatorSearch: recipe= "..DA.DUMP1(recipe))
+					--DA.DEBUG(1, "AuctionatorSearch: numSalvage= "..tostring(#recipe.salvage)..", salvage= "..DA.DUMP(recipe.salvage))
+					for i=1, #recipe.salvage do
+						local id = recipe.salvage[i]
+						local quality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(id)
+						if quality == nil or quality == 1 then
+							local name, bname = self:nameWithQuality(id)
+							if (bname) then
+								if not Skillet:VendorSellsReagent(id) then
+									addItem(bname, useSearchExact)
+									--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..bname)
+								else
+									--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..bname)
+								end
+							end
 						end
 					end
 				end
-			end
-		end
-		if recipe.numModified then
-			for i=1, recipe.numModified do
-				local id = recipe.modifiedData[i].reagentID
-				local name, bname = self:nameWithQuality(id)
-				if (bname) then
-					if not Skillet:VendorSellsReagent(id) then
-						addItem(bname, useSearchExact)
-						--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..bname)
-					else
-						--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..bname)
+				if recipe.numModified then
+					for i=1, recipe.numModified do
+						local id = recipe.modifiedData[i].reagentID
+						local name, bname = self:nameWithQuality(id)
+						if (bname) then
+							if not Skillet:VendorSellsReagent(id) then
+								addItem(bname, useSearchExact)
+								--DA.DEBUG(1, "AuctionatorSearch:  Added  ["..i.."] ("..id..") "..bname)
+							else
+								--DA.DEBUG(1, "AuctionatorSearch: Skipped ["..i.."] ("..id..") "..bname)
+							end
+						end
 					end
 				end
-			end
-		end
-	end
+			end -- reagents
+		end -- recipes
+	end -- whichOne
 --
 -- Make sure the Auction House is still open
 --
