@@ -103,6 +103,7 @@ local defaults = {
 		queue_only_view = true,
 		dialog_switch = false,
 		scale_tooltip = false,
+		limit_framesize = false,
 		sound_on_empty_queue = false,
 		sound_on_remove_queue = false,
 		flash_on_empty_queue = false,
@@ -443,8 +444,12 @@ StaticPopupDialogs["SKILLET_MANUAL_CHANGE"] = {
 	hideOnEscape = 1
 };
 
-local screen_width = GetScreenWidth()
-local screen_height = GetScreenHeight()
+--
+-- At this point, GetScreenWidth and Get ScreenHeight are not
+-- returning valid values. GetPhysicalScreenSize may be better.
+--
+local screen_width, screen_height = GetPhysicalScreenSize()
+
 Skillet.FrameSize = {
 ["SkilletFrame"] = {750, 580, screen_width-100, screen_height-100},
 ["SkilletStandaloneQueue"] = {385, 170, screen_width-100, screen_height-100},
@@ -457,18 +462,39 @@ Skillet.FrameSize = {
 }
 
 --
--- Create our frame
+-- Call this function when GetScreenWidth and GetScreenHeight have
+-- better values.
 --
-	if not Skillet.tradeSkillFrame then
-		Skillet.tradeSkillFrame = Skillet:CreateTradeSkillWindow()
-		tinsert(UISpecialFrames, Skillet.tradeSkillFrame:GetName())
+function Skillet:FixFrameSize()
+	--DA.DEBUG(0,"FixFrameSize()")
+	local w = math.floor(GetScreenWidth())
+	local h = math.floor(GetScreenHeight())
+	for f,s in pairs(self.FrameSize) do
+		s[3] = w - 100
+		s[4] = h - 100 
 	end
+end
 
 --
--- Now do the character initialization
+-- Print the values of GetScreenWidth and GetScreenHeight
+--
+function Skillet:PrintFrameSize()
+	--DA.DEBUG(0,"PrintFrameSize()")
+	DA.MARK2("GetScreenWidth= "..tostring(math.floor(GetScreenWidth())))
+	--DA.MARK2("UIParent:GetWidth= "..tostring(math.floor(UIParent:GetWidth())))
+	DA.MARK2("GetScreenHeight= "..tostring(math.floor(GetScreenHeight())))
+	--DA.MARK2("UIParent:GetHeight= "..tostring(math.floor(UIParent:GetHeight())))
+	local uiScale = 100
+	if GetCVar("useUiScale") == "1" then
+	   uiScale = math.floor(UIParent:GetEffectiveScale() * 100)
+	end
+	DA.MARK2("uiScale= "..tostring(uiScale).."%")	
+end
+
+--
+-- Character initialization
 --
 	self:InitializeDatabase(Skillet:unitName("player"))
-	self:InitializePlugins()
 	self.NewsGUI:Initialize()
 
 --
@@ -796,7 +822,7 @@ function Skillet:InitializeDatabase(player)
 			end
 			self.db.profile.plugins.recipeNamePlugin = nil
 		end
-		Skillet:InitializePlugins()
+		self:InitializePlugins()
 	end
 end
 

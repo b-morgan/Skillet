@@ -697,8 +697,21 @@ Skillet.options =
 					set = function(self,value)
 						Skillet.db.profile.scale_tooltip = value
 					end,
-					width = "full",
+					width = "1.5",
 					order = 14
+				},
+				limit_framesize = {
+					type = "toggle",
+					name = L["LIMITFRAMESIZENAME"],  -- "Limit Frame Size"
+					desc = L["LIMITFRAMESIZEDESC"],
+					get = function()
+						return Skillet.db.profile.limit_framesize
+					end,
+					set = function(self,value)
+						Skillet.db.profile.limit_framesize = value
+					end,
+					width = "1.5",
+					order = 15
 				},
 				sound_on_empty_queue = {
 					type = "toggle",
@@ -711,7 +724,7 @@ Skillet.options =
 						Skillet.db.profile.sound_on_empty_queue = value
 					end,
 					width = 1.5,
-					order = 15,
+					order = 16,
 				},
 				flash_on_empty_queue = {
 					type = "toggle",
@@ -724,7 +737,7 @@ Skillet.options =
 						Skillet.db.profile.flash_on_empty_queue = value
 					end,
 					width = 1.5,
-					order = 16,
+					order = 17,
 				},
 				sound_on_remove_queue = {
 					type = "toggle",
@@ -737,7 +750,7 @@ Skillet.options =
 						Skillet.db.profile.sound_on_remove_queue = value
 					end,
 					width = 1.5,
-					order = 17,
+					order = 18,
 				},
 				flash_on_remove_queue = {
 					type = "toggle",
@@ -750,7 +763,7 @@ Skillet.options =
 						Skillet.db.profile.flash_on_remove_queue = value
 					end,
 					width = 1.5,
-					order = 18,
+					order = 19,
 				},
 				transparency = {
 					type = "range",
@@ -1142,6 +1155,19 @@ Skillet.options =
 			func = function()
 				if not (UnitAffectingCombat("player")) then
 					Skillet:PrintShoppingList()
+				else
+					DA.DEBUG(0,"|cff8888ffSkillet|r: Combat lockdown restriction. Leave combat and try again.")
+				end
+			end,
+			order = 73
+		},
+		printframesize = {
+			type = 'execute',
+			name = "printframesize",
+			desc = "Print Frame Size(s)",
+			func = function()
+				if not (UnitAffectingCombat("player")) then
+					Skillet:PrintFrameSize()
 				else
 					DA.DEBUG(0,"|cff8888ffSkillet|r: Combat lockdown restriction. Leave combat and try again.")
 				end
