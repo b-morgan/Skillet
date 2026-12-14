@@ -17,15 +17,18 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ]]--
 
-local L = Skillet.L
-local isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
-local isClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
-local isBCC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
-local isWrath = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
-local isCata = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
-
 Skillet.NewsName = "Skillet News"
 Skillet.NewsData = {
+	{	version = "5.72",
+		data = {
+			{	name = "Changes",
+				data = {
+					{ header = "UI", body = "More changes to frame resize code, issue #164" },
+					{ header = "Plugins", body = "Update Auctionator, issue #163" },
+				},
+			},
+		},
+	},
 	{	version = "5.71",
 		data = {
 			{	name = "Changes",
