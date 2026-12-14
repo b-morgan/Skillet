@@ -697,7 +697,7 @@ Skillet.options =
 					set = function(self,value)
 						Skillet.db.profile.scale_tooltip = value
 					end,
-					width = "1.5",
+					width = 1.5,
 					order = 14
 				},
 				limit_framesize = {
@@ -710,7 +710,7 @@ Skillet.options =
 					set = function(self,value)
 						Skillet.db.profile.limit_framesize = value
 					end,
-					width = "1.5",
+					width = 1.5,
 					order = 15
 				},
 				sound_on_empty_queue = {
