@@ -600,12 +600,15 @@ function Skillet:ScanPlayerTradeSkills(player)
 			if name then
 				if id == 2656 then id = 2575 end -- Ye old Smelting vs. Mining issue
 				if not skillRanksData[id] then
-					DA.DEBUG(0,"adding tradeskill data for "..tostring(name).." ("..tostring(id)..")")
+					--DA.DEBUG(0,"adding tradeskill data for "..tostring(name).." ("..tostring(id)..")")
 					skillRanksData[id] = {}
 					skillRanksData[id].rank = 0
 					skillRanksData[id].maxRank = 0
 					skillRanksData[id].name = name
 				end
+			elseif skillRanksData[id] then
+				--DA.DEBUG(0,"removing tradeskill data for "..tostring(id))
+				skillRanksData[id] = nil
 			end
 		end
 		--
