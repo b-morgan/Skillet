@@ -19,6 +19,16 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 Skillet.NewsName = "Skillet News"
 Skillet.NewsData = {
+	{	version = "5.73",
+		data = {
+			{	name = "Changes",
+				data = {
+					{ header = "TOC", body = "Update TOC for 16002, 120200" },
+					{ header = "Data", body = "Remove unlearned professions" },
+				},
+			},
+		},
+	},
 	{	version = "5.72",
 		data = {
 			{	name = "Changes",
