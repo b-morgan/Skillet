@@ -25,6 +25,12 @@ Skillet.NewsData = {
 				data = {
 					{ header = "TOC", body = "Update TOC for 16002, 120200" },
 					{ header = "Data", body = "Remove unlearned professions" },
+					{ header = "Ignored", body = "Adjust column widths" },
+				},
+			},
+			{	name = "Forever",
+				data = {
+					{ header = "Queuing", body = "Reagents from bags only\nSkipping message shows have as bags||both" },
 				},
 			},
 		},
