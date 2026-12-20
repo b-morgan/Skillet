@@ -25,13 +25,13 @@
 -->
 <Frame name="SkilletIgnoreListItemButtonTemplate_Player" hidden="false" virtual="true">
 	<Size>
-		<AbsDimension x="90" y="16"/>
+		<AbsDimension x="130" y="16"/>
 	</Size>
 	<Layers>
 		<Layer level="OVERLAY">
 			<FontString name="$parentText" inherits="GameFontNormal" justifyH="LEFT">
 				<Size>
-					<AbsDimension x="90" y="0"/>
+					<AbsDimension x="130" y="0"/>
 				</Size>
 				<Anchors>
 					<Anchor point="LEFT"/>
@@ -44,13 +44,13 @@
 
 <Frame name="SkilletIgnoreListItemButtonTemplate_RecipeLink" hidden="false" virtual="true">
 	<Size>
-		<AbsDimension x="90" y="16"/>
+		<AbsDimension x="130" y="16"/>
 	</Size>
 	<Layers>
 		<Layer level="OVERLAY">
 			<FontString name="$parentText" inherits="GameFontNormal" justifyH="LEFT">
 				<Size>
-					<AbsDimension x="90" y="0"/>
+					<AbsDimension x="130" y="0"/>
 				</Size>
 				<Anchors>
 					<Anchor point="LEFT"/>
@@ -63,13 +63,13 @@
 
 <Frame name="SkilletIgnoreListItemButtonTemplate_RecipeID" hidden="false" virtual="true">
 	<Size>
-		<AbsDimension x="30" y="16"/>
+		<AbsDimension x="60" y="16"/>
 	</Size>
 	<Layers>
 		<Layer level="OVERLAY">
-			<FontString name="$parentText" inherits="GameFontNormal" justifyH="LEFT">
+			<FontString name="$parentText" inherits="GameFontNormal" justifyH="RIGHT">
 				<Size>
-					<AbsDimension x="30" y="0"/>
+					<AbsDimension x="60" y="0"/>
 				</Size>
 				<Anchors>
 					<Anchor point="LEFT"/>
@@ -82,7 +82,7 @@
 
 <Frame name="SkilletIgnoreListItemButtonTemplate" hidden="true" virtual="true">
 	<Size>
-		<AbsDimension x="140" y="18"/>
+		<AbsDimension x="240" y="18"/>
 	</Size>
 	<Frames>
 		<Frame name="$parentPlayer" inherits="SkilletIgnoreListItemButtonTemplate_Player">

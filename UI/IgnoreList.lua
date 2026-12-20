@@ -242,17 +242,17 @@ function Skillet:UpdateIgnoreListWindow()
 		local rid = _G[button:GetName() .. "RecipeID"]
 		local ridText = _G[button:GetName() .. "RecipeIDText"]
 		button:SetWidth(width)
-		player:SetWidth(width * 0.2-10)
-		playerText:SetWidth(width * 0.2-10)
-		rlink:SetWidth(width * 0.6-10)
-		rlinkText:SetWidth(width * 0.6-10)
+		player:SetWidth(width * 0.35-10)
+		playerText:SetWidth(width * 0.35-10)
+		rlink:SetWidth(width * 0.50-10)
+		rlinkText:SetWidth(width * 0.50-10)
 		rlinkText:SetWordWrap(false)
-		rid:SetWidth(width * 0.2-10)
-		ridText:SetWidth(width * 0.2-10)
+		rid:SetWidth(width * 0.15-10)
+		ridText:SetWidth(width * 0.15-10)
 		if itemIndex <= numItems then
 			playerText:SetText(self.cachedIgnoreList[itemIndex]["player"])
 			rlinkText:SetText(self.cachedIgnoreList[itemIndex]["link"])
-			ridText:SetText(self.cachedIgnoreList[itemIndex]["id"])
+			ridText:SetText(self.cachedIgnoreList[itemIndex]["id"].."  ")
 			button.index = itemIndex
 			button.player = self.cachedIgnoreList[itemIndex]["player"]
 			button.id = tonumber(self.cachedIgnoreList[itemIndex]["id"])
