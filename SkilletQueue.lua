@@ -495,7 +495,7 @@ function Skillet:ProcessQueue(altMode)
 			else
 				if command.recipeType == Enum.TradeskillRecipeType.Item or command.recipeType == Enum.TradeskillRecipeType.Enchant then
 --
--- Check required reagents
+-- Basic reagents (both Retail and Forever)
 --
 					for i=1,#recipe.reagentData do
 						local reagent = recipe.reagentData[i]
@@ -517,14 +517,22 @@ function Skillet:ProcessQueue(altMode)
 						local numInBags = C_Item.GetItemCount(reagent.reagentID)
 						local numInBank =  numInBoth - numInBags
 						--DA.DEBUG(2,"ProcessQueue: numInBoth= "..tostring(numInBoth)..", numInBags="..tostring(numInBags)..", numInBank="..tostring(numInBank))
-						if numInBoth < reagent.numNeeded then
-							DA.MARK2(L["Skipping"].." "..recipe.name.." - "..L["need"].." "..tostring(reagent.numNeeded*command.count).." x "..reagentName.." ("..L["have"].." "..tostring(numInBoth)..")")
+						local canUse, have
+						if Skillet.isForever then
+							canUse = numInBags
+							have = tostring(numInBags).."||"..tostring(numInBoth)
+						else
+							canUse = numInBoth
+							have = tostring(numInBoth)
+						end
+						if canUse < reagent.numNeeded then
+							DA.MARK2(L["Skipping"].." "..recipe.name.." - "..L["need"].." "..tostring(reagent.numNeeded*command.count).." x "..reagentName.." ("..L["have"].." "..have..")")
 							craftable = false
 							break
 						end
 					end -- for
 --
--- Modified reagents
+-- Modified reagents (Retail only)
 --
 					if command.modifiedReagents then
 						for j=1,recipe.numModified do
@@ -541,7 +549,7 @@ function Skillet:ProcessQueue(altMode)
 						end
 					end
 --
--- Required reagents
+-- Required reagents (Retail only)
 --
 					if command.requiredReagents then
 						for i,reagent in pairs(command.requiredReagents) do
@@ -561,7 +569,7 @@ function Skillet:ProcessQueue(altMode)
 						end -- for
 					end
 --
--- Optional reagents
+-- Optional reagents (Retail only)
 --
 					if command.optionalReagents then
 						for i,reagent in pairs(command.optionalReagents) do
@@ -581,7 +589,7 @@ function Skillet:ProcessQueue(altMode)
 						end -- for
 					end
 --
--- Finishing reagents
+-- Finishing reagents (Retail only)
 --
 					if command.finishingReagents then
 						for i,reagent in pairs(command.finishingReagents) do
@@ -601,7 +609,7 @@ function Skillet:ProcessQueue(altMode)
 						end -- for
 					end
 --
--- Check for type Recraft
+-- Check for type Recraft (Retail only)
 --
 				elseif command.recipeType == Enum.TradeskillRecipeType.Recraft then
 					DA.DEBUG(1,"ProcessQueue(Re): command= "..DA.DUMP(command))
@@ -610,7 +618,7 @@ function Skillet:ProcessQueue(altMode)
 					craftable = false
 					break
 --
--- Check for type Salvage
+-- Check for type Salvage (Retail only)
 --
 				elseif command.recipeType ~= Enum.TradeskillRecipeType.Salvage then
 					DA.DEBUG(1,"ProcessQueue(S): command= "..DA.DUMP(command))
@@ -699,7 +707,7 @@ function Skillet:ProcessQueue(altMode)
 						DA.DEBUG(1,"ProcessQueue: HasAllAllocations= "..tostring(self.recipeTransaction:HasAllAllocations(command.count)))
 						DA.DEBUG(1,"ProcessQueue: HasMetQuantityRequirements= "..tostring(self.recipeTransaction:HasMetQuantityRequirements()))
 						if not self.recipeTransaction:HasMetQuantityRequirements() then
-							DA.MARK3(L["Insufficient Materials available"])
+							DA.MARK3(L["Insufficient Materials available"].." (FakeIt) recipeID= "..tostring(command.recipeID))
 						end
 					else
 						if command.recipeType == Enum.TradeskillRecipeType.Item then
@@ -715,7 +723,7 @@ function Skillet:ProcessQueue(altMode)
 								DA.DEBUG(1,"ProcessQueue(E): recipeID= "..tostring(command.recipeID))
 								C_TradeSkillUI.CraftEnchant(command.recipeID, command.count, reagentInfoTbl, self.itemLocation, self.db.profile.use_concentration)
 							elseif Skillet.isForever and command.count > 1 then
-								DA.MARK3(L["Insufficient Materials available"])
+								DA.MARK3(L["Enchant count too high"].." recipeID= "..tostring(command.recipeID)..", count= "..tostring(command.count))
 							else
 --								C_TradeSkillUI.CraftRecipe(recipeSpellID [, numCasts [, craftingReagents [, recipeLevel [, orderID [, applyConcentration]]]]])
 								DA.DEBUG(1,"ProcessQueue(E1): recipeID= "..tostring(command.recipeID))
@@ -727,7 +735,12 @@ function Skillet:ProcessQueue(altMode)
 --
 -- C_TradeSkillUI.GetCraftableCount failed
 --
-					DA.MARK3(L["Insufficient materials available"].." count= "..tostring(command.count)..", numAvailable= "..tostring(numAvailable))
+					local rName = self:GetRecipeName(command.recipeID)
+					if rName then
+						DA.MARK3(L["Insufficient materials available"].." recipe= "..tostring(rName)..", count= "..tostring(command.count)..", numAvailable= "..tostring(numAvailable))
+					else
+						DA.MARK3(L["Insufficient materials available"].." recipeID= "..tostring(command.recipeID)..", count= "..tostring(command.count)..", numAvailable= "..tostring(numAvailable))
+					end
 					self.queuecasting = false
 				end
 			elseif command.recipeType == Enum.TradeskillRecipeType.Recraft then
@@ -1051,7 +1064,7 @@ function Skillet:StopCast(spellID, event)
 	if self.enabledState then
 		local name = C_Spell.GetSpellName(spellID)
 		--DA.DEBUG(0,"StopCast("..tostring(spellID).."), "..tostring(name)..", "..tostring(event))
-		DA.MARK3(L["Crafting error"]..", spell= "..tostring(spellID)..", "..tostring(name))
+		DA.MARK3(L["Crafting error"]..", spell= "..tostring(spellID)..", "..tostring(name)..", "..tostring(event))
 		self.queuecasting = false
 		self.processingSpell = nil
 		self.processingSpellID = nil
