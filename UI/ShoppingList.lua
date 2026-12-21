@@ -215,8 +215,8 @@ function Skillet:ClearShoppingList(player)
 	self:UpdateTradeSkillWindow()
 end
 
-function Skillet:GetShoppingList(player, sameFaction, includeGuildbank, includeTools)
-	--DA.DEBUG(0,"GetShoppingList("..tostring(player)..", "..tostring(sameFaction)..", "..tostring(includeGuildbank)..", "..tostring(includeTools)..")")
+function Skillet:GetShoppingList(player, sameFaction, includeGuildbank)
+	--DA.DEBUG(0,"GetShoppingList("..tostring(player)..", "..tostring(sameFaction)..", "..tostring(includeGuildbank)..")")
 	self:InventoryScan()
 	local curPlayer = self.currentPlayer
 	if not self.db.realm.faction then
@@ -318,7 +318,7 @@ function Skillet:GetShoppingList(player, sameFaction, includeGuildbank, includeT
 		end
 	end
 
-	if Skillet.db.profile.queue_tools and includeTools then
+	if Skillet.db.profile.queue_tools then
 		for id,entry in pairs(Skillet.db.realm.toolData[curPlayer]) do
 			local have = C_Item.GetItemCount(id,false)	-- bags only
 			local bank = C_Item.GetItemCount(id,true)	-- bags + bank
@@ -333,12 +333,12 @@ function Skillet:GetShoppingList(player, sameFaction, includeGuildbank, includeT
 	return list
 end
 
-local function cache_list(self, includeTools)
+local function cache_list(self)
 	local name = nil
 	if not Skillet.db.profile.include_alts then
 		name = Skillet.currentPlayer
 	end
-	self.cachedShoppingList = self:GetShoppingList(name, Skillet.db.profile.same_faction, Skillet.db.profile.include_guild, includeTools)
+	self.cachedShoppingList = self:GetShoppingList(name, Skillet.db.profile.same_faction, Skillet.db.profile.include_guild)
 end
 
 --
@@ -979,7 +979,7 @@ function Skillet:BANKFRAME_OPENED()
 	if #self.cachedShoppingList == 0 then
 		return
 	end
-	self:DisplayShoppingList(true) -- true -> at a bank
+	self:DisplayShoppingList()
 end
 
 --
@@ -1027,7 +1027,7 @@ function Skillet:guildbankQueryComplete()
 	if #self.cachedShoppingList == 0 then
 		return
 	end
-	self:DisplayShoppingList(true) -- true -> at a bank
+	self:DisplayShoppingList()
 end
 
 --
@@ -1054,7 +1054,7 @@ function Skillet:AUCTION_HOUSE_SHOW()
 	if #self.cachedShoppingList == 0 then
 		return
 	end
-	self:DisplayShoppingList(false) -- false -> not at a bank
+	self:DisplayShoppingList()
 end
 
 --
@@ -1512,8 +1512,8 @@ end
 --
 -- Fills out and displays the shopping list frame
 --
-function Skillet:DisplayShoppingList(atBank, includeTools)
-	--DA.DEBUG(0,"DisplayShoppingList("..tostring(atBank)..", "..tostring(includeTools)..")")
+function Skillet:DisplayShoppingList()
+	--DA.DEBUG(0,"DisplayShoppingList()")
 	if not self.shoppingList then
 		self.shoppingList = createShoppingListFrame(self)
 	end
@@ -1522,12 +1522,12 @@ function Skillet:DisplayShoppingList(atBank, includeTools)
 	else
 		SkilletSLAuctionatorButton:Hide()
 	end
-	if atBank then
+	if bankFrameOpen then
 		SkilletShoppingListRetrieveButton:Show()
 	else
 		SkilletShoppingListRetrieveButton:Hide()
 	end
-	cache_list(self, includeTools)
+	cache_list(self)
 	local frame = self.shoppingList
 	if not frame:IsVisible() then
 		frame:Show()

@@ -197,7 +197,7 @@ local function update_merchant_buy_button()
 	end
 	if Skillet.db.profile.display_shopping_list_at_merchant then
 		--DA.DEBUG(1,"Shopping List should be displayed")
-		Skillet:DisplayShoppingList(false)
+		Skillet:DisplayShoppingList()
 	end
 	if SkilletMerchantBuyFrame:IsVisible() then
 		--DA.DEBUG(1,"Merchant Buy Button should already be there")
