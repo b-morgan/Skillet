@@ -979,7 +979,7 @@ function Skillet:BANKFRAME_OPENED()
 	if #self.cachedShoppingList == 0 then
 		return
 	end
-	self:DisplayShoppingList(true) -- true -> at a bank
+	self:DisplayShoppingList()
 end
 
 --
@@ -1027,7 +1027,7 @@ function Skillet:guildbankQueryComplete()
 	if #self.cachedShoppingList == 0 then
 		return
 	end
-	self:DisplayShoppingList(true) -- true -> at a bank
+	self:DisplayShoppingList()
 end
 
 --
@@ -1054,7 +1054,7 @@ function Skillet:AUCTION_HOUSE_SHOW()
 	if #self.cachedShoppingList == 0 then
 		return
 	end
-	self:DisplayShoppingList(false) -- false -> not at a bank
+	self:DisplayShoppingList()
 end
 
 --
@@ -1512,7 +1512,7 @@ end
 --
 -- Fills out and displays the shopping list frame
 --
-function Skillet:DisplayShoppingList(atBank, includeTools)
+function Skillet:DisplayShoppingList(includeTools)
 	--DA.DEBUG(0,"DisplayShoppingList("..tostring(atBank)..", "..tostring(includeTools)..")")
 	if not self.shoppingList then
 		self.shoppingList = createShoppingListFrame(self)
@@ -1522,7 +1522,7 @@ function Skillet:DisplayShoppingList(atBank, includeTools)
 	else
 		SkilletSLAuctionatorButton:Hide()
 	end
-	if atBank then
+	if bankFrameOpen then
 		SkilletShoppingListRetrieveButton:Show()
 	else
 		SkilletShoppingListRetrieveButton:Hide()

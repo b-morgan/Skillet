@@ -3025,7 +3025,7 @@
 						if Skillet:IsShoppingListVisible() then
 							Skillet:HideShoppingList()
 						else
-							Skillet:DisplayShoppingList(false)
+							Skillet:DisplayShoppingList()
 						end
 					</OnClick>
 				</Scripts>
