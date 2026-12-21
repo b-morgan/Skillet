@@ -1512,13 +1512,8 @@ end
 --
 -- Fills out and displays the shopping list frame
 --
-<<<<<<< HEAD
 function Skillet:DisplayShoppingList()
 	--DA.DEBUG(0,"DisplayShoppingList()")
-=======
-function Skillet:DisplayShoppingList(includeTools)
-	--DA.DEBUG(0,"DisplayShoppingList("..tostring(atBank)..", "..tostring(includeTools)..")")
->>>>>>> 2bdd58fe2c0e59f0fa8ae5827e25bebb926fe1f2
 	if not self.shoppingList then
 		self.shoppingList = createShoppingListFrame(self)
 	end
